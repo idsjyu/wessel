@@ -1,95 +1,77 @@
-# game-3d starter (three.js + Rapier)
+# Wessel
 
-A complete, small 3D game — **Sky Cores**: run, jump and dash across floating islands to collect
-every energy core before the clock runs out, avoiding patrol drones. It exists to be *changed*:
-the engine layer is fixed scaffolding, the game layer is the part you rewrite.
+A hand-drawn, picture-book 3D life-sim for the browser. Wessel's girlfriend is away for 30 days.
+Keep him happy (coffee, food, climbing, music, the occasional shower) until she comes home.
+
+Everything runs offline in the browser. All geometry, textures, sound and music are procedural
+and original; saves and the leaderboard live in `localStorage` on your device.
+
+## Run it
 
 ```bash
 pnpm install
-pnpm dev      # http://localhost:5173
-pnpm build    # typecheck + production build + JS/font budgets + total-size report
-pnpm test     # unit tests (rules, save, i18n, level)
-pnpm smoke    # after build: headless browser playthrough + screenshots in shots/
+pnpm dev          # http://localhost:3000
+pnpm build        # type-check + production build into dist/
+pnpm test         # rule tests + headless behaviour-controller tests (vitest)
+node scripts/smoke.mjs http://127.0.0.1:3000   # HTTP smoke check of a running server
 ```
-
-## Layout
-
-| Path | Role | Change it? |
-| --- | --- | --- |
-| `src/engine/loop.ts` | Fixed 60 Hz simulation + interpolated rendering | Rarely |
-| `src/engine/input.ts` | Keyboard/mouse, gamepad, touch → one action state | Add actions here |
-| `src/engine/physics.ts` | Rapier world, collider helpers, render interpolation | Rarely |
-| `src/engine/renderer.ts` | WebGL renderer, quality presets, bloom | Rarely |
-| `src/engine/audio.ts` | Music/SFX buses, synthesized SFX, `load()` for files | Add sounds |
-| `src/engine/save.ts` | Versioned localStorage save + leaderboard | Add fields + parsing |
-| `src/engine/i18n.ts` | en / zh-CN, browser detection, saved choice wins | Rarely |
-| `src/engine/assets.ts` | Cached GLTF/texture loading with progress | Use it for models |
-| `src/game/config.ts` | Source defaults and active gameplay configuration | Yes |
-| `src/game/tuning.ts` | Tweak catalog, atomic validation and activation boundaries | Yes |
-| `src/game/rules.ts` | Pure score/lives/clock/win rules (unit tested) | Yes |
-| `src/game/world.ts` | Level layout, sky, lights, islands, stones, lifts | Yes |
-| `src/game/player.ts` | Character controller + game feel + procedural model | Yes |
-| `src/game/*.ts` | Camera, cores, drones, particles, scene orchestration | Yes |
-| `src/ui/`, `src/styles/main.css` | HTML/CSS title, HUD, pause, settings, results | Yes |
-| `src/i18n/*.json` | All player-facing text (both files, same keys) | Yes |
-
-## Rules for changes
-
-- **Simulation in `step()`, visuals in `render()`/`animate()`.** Gameplay state only changes in
-  fixed steps; read presses there with `input.consume(action)`, never `pressed()`.
-- **Rules stay pure.** Scoring, win/lose and progression go in `rules.ts` with tests; scene code
-  reports events and reads state.
-- **Every visible string is an i18n key** in both `en.json` and `zh-CN.json` (a test enforces
-  matching keys and placeholders). English and Chinese use the bundled Manus CC0 fonts in `public/fonts/`;
-  if you add new Chinese text, check it renders (missing glyphs fall back to system fonts).
-- **UI is HTML/CSS**, not canvas. Keep the game look: display font, outlined text, hard offset
-  shadows, skewed buttons, notched panels. Menus must stay keyboard/gamepad navigable
-  (`data-nav` on focusable controls).
-- **Colliders come from the helpers** in `physics.ts` with the same sizes as the meshes.
-- Keep `npm run build` within the JS/font budgets (`scripts/check-size.mjs`) and `npm run smoke` green.
-  Total game asset size is reported without a hard limit.
 
 ## Controls
 
-Keyboard/mouse: WASD move, mouse look (click to capture), Space jump (hold = higher), Shift
-sprint, F or left click dash, Esc pause. Gamepad: left stick, right stick, A jump, X/RB dash,
-LB sprint, Start pause. Touch: left-side stick, right-side drag to look, JUMP / DASH buttons.
+| Input | What it does |
+| --- | --- |
+| Click an object | Opens its action menu next to the object (time stops while the menu is open). |
+| Choose an action | Wessel walks there, plays the animation and the clock fast-forwards through the action. |
+| Double-click the floor / **Follow** button | Zoom into Wessel's room; the camera then follows him from room to room. **Overview** zooms back out. |
+| Pause / 1x / 2x / 4x | Clock controls in the upper right (Space also toggles pause). |
+| Stamp button | Shows the 30-day stamp calendar. |
+| Gear (lower right) | Save, Resume last save, Restart month, Share result, Local leaderboard, How to play, Credits, Sound, Low walls. |
+| Esc | Closes menus. |
+
+The fridge or dining table opens a food picker: choose one or two dishes. The front door holds
+the outings: work, a run, climbing alone or with friends, and buying coffee. If an outing overlaps
+weekday work hours, Wessel hesitates. You can still send him, but he misses work, and that
+penalty applies once per day.
+
+When you leave him alone he follows his own routine: wandering, toilet visits, the sofa and his
+phone, typing or snacking at the table, an office fart, looking out of the window. These idle
+habits never fix his needs.
+
+## Rules at a glance
+
+- Every day runs from 08:00 to midnight. Weekday work is 09:00 to 18:00. A day whose average
+  Happiness is 90 or more earns a stamp, and consecutive stamps form a combo.
+- Six stats are tracked: Happiness, Stress, Fullness, Muscle (can exceed 100), Wessel Cleanliness and Home
+  Cleanliness. Every stat change from an action or event shows its cause and a signed number.
+  Passive decay is silent.
+- Weekly goals: 3 climbing trips and at least one social activity. Each social activity after the
+  first in a week adds stress.
+- On day 30 his girlfriend comes home. You get one of 10 illustrated endings, chosen with
+  deterministic tie-breaking. Then a split-screen recap shows the local leaderboard alongside the
+  couple's quiet moments, with up to 15 snapshots from the month.
+
+## Where the tuning lives
+
+**All numbers are in [`src/sim/config.ts`](src/sim/config.ts)**, which is documented inline:
+the clock, starting stats, passive decay, visual thresholds, scoring, beans, meals, every action,
+instrument gauges, weekly and daily rules, shower refusal, random events, hints, idle routine
+weights, movement speeds, snapshots and endings.
+
+## Code layout
+
+| Path | Responsibility |
+| --- | --- |
+| `src/sim/config.ts` | Single documented tuning module. |
+| `src/sim/engine.ts` | Pure, deterministic rules (seeded PRNG): time, stats, actions, days, weeks, events and endings. No rendering. |
+| `src/store/brain.ts` | Behaviour controller: turns commands, the clock and the idle routine into step scripts (walk, pose and fast-forward, call, away). Each action resolves exactly once. |
+| `src/store/gameStore.ts` | Zustand UI store: screen, menus, messages, stat flashes and the HUD view. |
+| `src/persist/storage.ts` | Save, resume, run history and leaderboard, recap snapshots and preferences (localStorage). |
+| `src/world/*` | Three.js scene with React Three Fiber: apartment layout from the floor plan, furniture, the Wessel rig, FX and the camera. |
+| `src/ui/*` | HUD, action menu, cards and modals, title, ending illustrations (`vignette.ts`) and recap. |
+| `src/audio/sfx.ts` | WebAudio synth for sound effects and the original piano phrase. |
+| `tests/` | `sim.test.ts` (rules) and `brain.test.ts` (headless frame-by-frame controller). |
 
 ## Credits
 
-Fonts: ManusCC0 (regular, medium, bold) and ManusCC0 Sans CJK SC — CC0 1.0.
-The bundled Chinese font preserves its 6,547-codepoint repertoire; no font download is required.
-See `public/fonts/ManusCC0-LICENSE.txt`.
-Libraries: three.js (MIT), Rapier (Apache-2.0).
-
-## Preview Tweak
-
-`src/game/tuning.ts` is this game's parameter manager. The Addon panel reads its
-catalog; `config.ts` owns source defaults and the active configuration used by gameplay.
-When adapting the game, keep only controls with actual gameplay consumers, and preserve
-stable IDs for unchanged parameters. Define ranges, units and the correct activation
-boundary. Register through `scripts/manus-tuning/adapter.js` only under `import.meta.env.DEV`.
-Keep the Vite plugin and `scripts/__manus__/` helpers intact; production builds exclude
-the browser adapter and never inject the bridge.
-
-Apply changes preview state only. `LIVE` parameters are read in the next game update;
-`NEXT_ACTION` parameters activate at the relevant jump/dash start; `NEXT_RUN` parameters
-activate in `Game.start`. Model/collider size and gravity are not exposed by this version.
-Do not mutate the source defaults or persist Apply to localStorage. Save with Manus
-checks the snapshot against the current catalog and edits `DEFAULT_CONFIG`, then uses
-the normal Three.js Web build/checkpoint workflow. Keep existing gameplay parameter
-managers when extending an older project; do not create a competing store.
-
-For server-authoritative multiplayer, expose local cosmetic controls only until gameplay
-parameters have explicit server-side development support. The descriptor's GAMEPLAY flag
-is a classification, not server authorization or ranked-score enforcement.
-
-The preview plugin reads the ignored `.manus-webdev/preview-identity.json` v1 projection
-written by the Runtime when initializing, attaching or restoring this project. It contains
-only the resource ID and canonical project directory; private Host bindings and starter
-receipts are not template dependencies. Missing identity disables the bridge.
-The manager latches `tuning.unranked` when non-default GAMEPLAY values become active and
-resets it only at the next run using that run's active values. `Game` snapshots this onto
-`RunState.unranked`; local results cannot save such runs. Preserve this guard when changing
-scoring. When adding online leaderboards, skip submissions for unranked runs and enforce
-eligibility in the authoritative server too; client flags are not proof of a fair score.
+The Patrick Hand font is by Patrick Wagesreiter, under the SIL Open Font License 1.1 (`public/fonts/PatrickHand-OFL.txt`).
+The game is built with React, three.js, React Three Fiber, Drei and Zustand (MIT).

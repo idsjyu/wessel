@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "title": "Wessel",
+  "description": "A hand-drawn 3D picture-book life-sim. His girlfriend is away for 30 days: keep Wessel happy with coffee, food, climbing, music and the occasional shower until she comes home.",
+  "defaultCaptions": {
+    "x": "I kept Wessel alive for 30 days without his girlfriend. Coffee, climbing, and a very reluctant shower. Play Wessel:",
+    "facebook": "Wessel: a cozy crayon-drawn life-sim about one tall, bald, very sensitive man home alone for a month.",
+    "reddit": "Wessel - a picture-book 3D life-sim where you keep a sensitive guy happy for 30 days",
+    "discord": "Can you get Wessel a 30-day happiness combo before his girlfriend gets home?"
+  },
+  "assets": { "og": "assets/share/og.png", "favicon": "assets/share/favicon.png" }
+}
