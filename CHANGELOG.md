@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.8 - 2026-11-30
+
+- Add selectable run lengths and redesign the first screen
+
 ## v0.1.7 - 2026-11-30
 
 - Refine calendar sizing, panel spacing, and message scrolling

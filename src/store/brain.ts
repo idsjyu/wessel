@@ -7,7 +7,7 @@
  */
 import { playPiano, playStrum, sfx } from '../audio/sfx'
 import {
-  ACTIONS, CLOCK, EVENTS, IDLE, MEAL, MOTION, HINTS, SNAPSHOTS, type ActionId, type IdleKind,
+  ACTIONS, CLOCK, EVENTS, IDLE, MEAL, MOTION, HINTS, SNAPSHOTS, type ActionId, type GameDuration, type IdleKind,
 } from '../sim/config'
 import {
   advanceAwake, applyHowAreYou, checkBeans, completeAction, createState, describeDelta, endDay, formatClock,
@@ -617,15 +617,17 @@ function placeAtStart() {
   fx.doorTarget = 0
 }
 
-export function newGame(seed?: number) {
-  session.sim = createState(seed)
+export function newGame(durationOrSeed?: number, seed?: number) {
+  const durationDays: GameDuration = durationOrSeed === 14 || durationOrSeed === 30 ? durationOrSeed : CLOCK.totalDays
+  const actualSeed = durationOrSeed === 14 || durationOrSeed === 30 ? seed : durationOrSeed
+  session.sim = createState(actualSeed, durationDays)
   resetSnaps(session.sim.seed)
   clearSave()
   placeAtStart()
   const st = store()
   st.set({ screen: 'playing', messages: [], flashes: [], card: null, modal: null, menu: null, summary: null, endingStage: null, placedMeal: null, paused: false, zoomRoom: null, mealSelection: [] })
   st.refreshHud()
-  st.say('System', `Day 1, Monday ${formatClock(session.sim.minute)}. His girlfriend is away for 30 days. Keep Wessel happy until she is back.`)
+  st.say('System', `Day 1, Monday ${formatClock(session.sim.minute)}. His girlfriend is away for ${durationDays} days. Keep Wessel happy until she is back.`)
   bubble('Good morning, apartment.')
   saveGame(session.sim)
   st.set({ hasSave: true, lastSave: Date.now() })

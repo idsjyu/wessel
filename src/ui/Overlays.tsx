@@ -1,7 +1,7 @@
 /** Full-screen and floating overlays: event/away/night cards, modals, title, ending and recap. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { sfx, unlockAudio } from '../audio/sfx'
-import { CLOCK, CREDITS, STAT_LABELS } from '../sim/config'
+import { CREDITS, STAT_LABELS } from '../sim/config'
 import { formatClock } from '../sim/engine'
 import { answerInvite, backToTitle, newGame, resumeGame, startRecap } from '../store/brain'
 import { useGame } from '../store/gameStore'
@@ -78,7 +78,7 @@ export function Cards() {
 
 function Leaderboard({ highlight }: { highlight?: string }) {
   const rows: RunRecord[] = useMemo(() => leaderboard(), [])
-  if (!rows.length) return <p className="muted">No finished months yet. Finish all 30 days to set a score.</p>
+  if (!rows.length) return <p className="muted">No finished runs yet. Finish a run to set a score.</p>
   return (
     <table className="board">
       <thead><tr><th>#</th><th>Ending</th><th>Score</th><th>Stamps</th><th>Combo</th><th>Avg</th></tr></thead>
@@ -116,21 +116,19 @@ export function Modals() {
   }
   return (
     <div className="modal-back" onClick={close}>
-      <div className="panel modal wide" role="dialog" onClick={e => e.stopPropagation()}>
+      <div className={`panel modal wide ${modal.kind === 'help' ? 'help-modal' : ''}`} role="dialog" onClick={e => e.stopPropagation()}>
         <button className="icon-btn close-x" onClick={close} aria-label="Close">{Icon.close}</button>
         {modal.kind === 'credits' && (<><h3>Credits</h3>{CREDITS.map((c, i) => <p key={i}>{c}</p>)}</>)}
         {modal.kind === 'leaderboard' && (<><h3>Local leaderboard</h3><p className="muted">Stored only on this device.</p><Leaderboard /></>)}
         {modal.kind === 'help' && (
           <>
             <h3>How to play</h3>
-            <p>His girlfriend is away for {CLOCK.totalDays} days. Keep Wessel happy until she comes home.</p>
+            <p>Choose a run length, then keep Wessel happy until she comes home.</p>
             <ul className="help-list">
-              <li>Click an object in the apartment to open its actions. Wessel walks over and does it; the clock fast-forwards through the action.</li>
-              <li>When you leave him alone he follows his own little routine, but idle habits never fix his needs.</li>
-              <li>A day whose average Happiness is 90 or more earns a stamp. Stamps on consecutive days build a combo.</li>
-              <li>Weekdays mean work from 09:00 to 18:00. Skipping is allowed, but it costs him.</li>
-              <li>Each week he wants climbing three times and some social time, but not too much.</li>
-              <li>Double-click or use the Follow button to zoom into his room. Time stops while a menu is open.</li>
+              <li>Click objects to choose actions. Time advances while Wessel acts.</li>
+              <li>Balance Happiness, Stress, Fullness, Cleanliness, work and fun.</li>
+              <li>Average Happiness of 90+ earns a daily stamp; consecutive stamps build a combo.</li>
+              <li>Use Follow or double-click to zoom. Menus pause time.</li>
             </ul>
           </>
         )}
@@ -140,7 +138,7 @@ export function Modals() {
             <p>Your current progress will be lost. Finished months stay on the leaderboard.</p>
             <div className="menu-row">
               <button className="ghost" onClick={close}>Keep playing</button>
-              <button className="primary" onClick={() => { set({ modal: null }); newGame() }}>Start over</button>
+              <button className="primary" onClick={() => { set({ modal: null }); newGame(session.sim.durationDays) }}>Start over</button>
             </div>
           </>
         )}
@@ -156,10 +154,11 @@ export function TitleScreen() {
     <div className="title-screen">
       <div className="title-card panel">
         <h1 className="wordmark" aria-label="Wessel"><span>W</span><span>e</span><span>s</span><span>s</span><span>e</span><span>l</span></h1>
-        <p className="tagline">Thirty days alone in an Amsterdam apartment. One tall, bald, very sensitive man.</p>
+        <p className="tagline">A coffee-addicted, introverted, sensitive Dutch man staying alone in the apartment while his Korean girlfriend is away to see her family.</p>
         <div className="title-buttons">
           {hasSave && <button className="primary" onClick={() => { unlockAudio(); sfx.open(); resumeGame() }} data-testid="resume">Resume month</button>}
-          <button className={hasSave ? 'ghost' : 'primary'} onClick={() => { unlockAudio(); sfx.open(); newGame() }} data-testid="new-game">New month</button>
+          <button className={hasSave ? 'ghost' : 'primary'} onClick={() => { unlockAudio(); sfx.open(); newGame(14) }} data-testid="new-two-week-game">2-week run</button>
+          <button className="primary" onClick={() => { unlockAudio(); sfx.open(); newGame(30) }} data-testid="new-month-game">1-month run</button>
         </div>
         <div className="title-links">
           <button className="link" onClick={() => set({ modal: { kind: 'help' } })}>How to play</button>
@@ -197,12 +196,12 @@ export function EndingOverlay() {
   return (
     <div className="ending-overlay">
       <div className="panel ending-card">
-        <p className="eyebrow">Day {CLOCK.totalDays}. She is home.</p>
+        <p className="eyebrow">Day {summary.durationDays}. She is home.</p>
         <canvas ref={ref} width={880} height={560} className="vignette" />
         <h2 data-testid="ending-title">{summary.title}</h2>
         <p className="caption">{summary.caption}</p>
         <SummaryStats />
-        <button className="primary" onClick={() => { sfx.chime(); startRecap() }} data-testid="to-recap">See the month together</button>
+        <button className="primary" onClick={() => { sfx.chime(); startRecap() }} data-testid="to-recap">See the run together</button>
       </div>
     </div>
   )
@@ -238,14 +237,14 @@ export function RecapScreen() {
   return (
     <div className="recap">
       <section className="recap-left panel">
-        <h2>{summary?.title ?? 'The month'}</h2>
+        <h2>{summary?.title ?? 'The run'}</h2>
         <SummaryStats />
         <h3>Local leaderboard</h3>
         <Leaderboard highlight={latest} />
         <div className="menu-row">
           <button className="ghost" onClick={() => { void shareResult(summary).then(t => set({ toast: t })) }}>{Icon.share} Share result</button>
           <button className="ghost" onClick={() => backToTitle()}>Title</button>
-          <button className="primary" onClick={() => newGame()}>New month</button>
+          <button className="primary" onClick={() => backToTitle()}>New run</button>
         </div>
       </section>
       <section className="recap-right">

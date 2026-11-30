@@ -17,7 +17,7 @@ export interface Msg { id: number; speaker: Speaker; text: string; deltas?: Delt
 export interface Flash { id: number; stat: StatKey | 'social' | 'climbs'; delta: number; cause: string; at: number }
 
 export interface HudView {
-  day: number; minute: number; workday: boolean
+  day: number; durationDays: number; minute: number; workday: boolean
   stats: Record<StatKey, number>
   beans: number
   weekIndex: number; weekSocial: number; weekClimbs: number
@@ -46,7 +46,7 @@ export function hudFrom(s: SimState): HudView {
   const stats = {} as Record<StatKey, number>
   for (const k of STAT_KEYS) stats[k] = s.stats[k]
   return {
-    day: s.day, minute: s.minute, workday: isWorkday(s), stats, beans: s.beans,
+    day: s.day, durationDays: s.durationDays, minute: s.minute, workday: isWorkday(s), stats, beans: s.beans,
     weekIndex: s.week.index, weekSocial: s.week.social, weekClimbs: s.week.climbs,
     stamps: s.stamps, combo: s.combo, longestCombo: s.longestCombo, days: s.days.slice(),
     gauges: { ...s.gauges }, hints: activeHints(s), work: workStatus(s),

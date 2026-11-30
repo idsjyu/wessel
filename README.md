@@ -1,6 +1,6 @@
 # Wessel
 
-A hand-drawn, picture-book 3D life-sim for the browser. Wessel's girlfriend is away for 30 days.
+A hand-drawn, picture-book 3D life-sim for the browser. Wessel's girlfriend is away for a selectable 14-day or 30-day run.
 Keep him happy (coffee, food, climbing, music, the occasional shower) until she comes home.
 
 Everything runs offline in the browser. All geometry, textures, sound and music are procedural
@@ -24,8 +24,8 @@ node scripts/smoke.mjs http://127.0.0.1:3000   # HTTP smoke check of a running s
 | Choose an action | Wessel walks there, plays the animation and the clock fast-forwards through the action. |
 | Double-click the floor / **Follow** button | Zoom into Wessel's room; the camera then follows him from room to room. In **Overview**, drag empty space to pan and scroll to zoom. |
 | Pause / 1x / 2x / 4x | Clock controls in the upper right (Space also toggles pause). |
-| Calendar | Always-expanded 30-day calendar; weekdays and weekends use distinct colors. |
-| Gear (lower right) | Save, Resume last save, Restart month, Share result, Local leaderboard, How to play, Credits, Sound, Low walls. |
+| Calendar | Always-expanded calendar for the selected run; weekdays and weekends use distinct colors. |
+| Gear (lower right) | Save, Resume last save, Restart run, Share result, Local leaderboard, How to play, Credits, Sound, Low walls. |
 | Esc | Closes menus. |
 
 The fridge opens a food picker: choose one or two dishes, then press **Serve on the table** to begin. The dining table is no longer a separate serving step. The front door holds
@@ -46,9 +46,9 @@ habits never fix his needs.
   Passive decay is silent.
 - Weekly goals: 3 climbing trips and at least one social activity. Each social activity after the
   first in a week adds stress.
-- On day 30 his girlfriend comes home. You get one of 10 illustrated endings, chosen with
+- On the final day of the selected 14- or 30-day run his girlfriend comes home. You get one of 10 illustrated endings, chosen with
   deterministic tie-breaking. Then a split-screen recap shows the local leaderboard alongside the
-  couple's quiet moments, with up to 15 snapshots from the month.
+  couple's quiet moments, with up to 15 snapshots from the run.
 
 ## Where the tuning lives
 

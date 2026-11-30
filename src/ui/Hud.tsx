@@ -112,7 +112,7 @@ export function ClockPanel() {
     <section className="panel clock-panel" aria-label="Day and time">
       <div className="clock-top">
         <div>
-          <div className="day">Day {hud.day}<small>/{CLOCK.totalDays}</small></div>
+          <div className="day">Day {hud.day}<small>/{hud.durationDays}</small></div>
           <div className="weekday">{WEEKDAY_NAMES[wd]} · <span className={hud.workday ? 'tag work' : 'tag free'}>{workText}</span></div>
         </div>
         <div className="time" data-testid="clock">{formatClock(hud.minute)}</div>
@@ -137,7 +137,7 @@ export function Calendar({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`calendar ${compact ? 'compact' : ''}`}>
       {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <div key={`h${i}`} className={`cal-head ${i >= 5 ? 'weekend' : 'weekday'}`}>{d}</div>)}
-      {Array.from({ length: CLOCK.totalDays }).map((_, i) => {
+      {Array.from({ length: hud.durationDays }).map((_, i) => {
         const day = i + 1
         const rec = hud.days.find(d => d.day === day)
         return (

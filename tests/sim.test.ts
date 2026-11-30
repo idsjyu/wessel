@@ -227,6 +227,13 @@ describe('month end', () => {
     expect(typeof computeEnding(s)).toBe('string')
     expect(a.title.length).toBeGreaterThan(0)
   })
+  it('a two-week run finishes on day 14 and records its selected duration', () => {
+    const short = createState(12345, 14)
+    for (let i = 0; i < 14; i++) dayAt(short, 95)
+    expect(short.finished).toBe(true)
+    expect(short.day).toBe(14)
+    expect(monthSummary(short).durationDays).toBe(14)
+  })
   it('hints point at unmet needs', () => {
     s.stats.fullness = 5
     expect(activeHints(s)).toContain('food')

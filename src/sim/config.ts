@@ -58,6 +58,9 @@ export const CLOCK = {
   latestOutingEnd: 23 * 60 + 30,
 } as const
 
+export const GAME_DURATIONS = [14, 30] as const
+export type GameDuration = typeof GAME_DURATIONS[number]
+
 // ---------------------------------------------------------------------------------------------
 // Stats
 // ---------------------------------------------------------------------------------------------
@@ -555,9 +558,5 @@ export const ENDINGS = {
 
 /** Credits shown in the settings menu. */
 export const CREDITS = [
-  'Wessel — a picture-book month in an Amsterdam apartment.',
-  'Design: the "Wessel" rulebook v1.0 and its author.',
-  'Built with React, Three.js, React Three Fiber, Drei and Zustand (MIT).',
-  'Fonts: Patrick Hand by Patrick Wagesreiter (SIL Open Font License 1.1).',
-  'All 3D models, materials, music and sounds are original and procedurally generated.',
+  'Made by sjyu.',
 ]

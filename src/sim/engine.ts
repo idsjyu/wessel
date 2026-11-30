@@ -6,7 +6,7 @@
 import {
   ACTIONS, BEANS, CLOCK, DAILY, ENDINGS, EVENTS, GAUGES, HINTS, INSTRUMENTS, MEAL, PASSIVE,
   SCORING, SHOWER, STATS, STAT_KEYS, STAT_LABELS, WEEKLY,
-  type ActionId, type Effects, type EndingId, type StatKey,
+  type ActionId, type Effects, type EndingId, type GameDuration, type StatKey,
 } from './config'
 
 export interface Delta { stat: StatKey; delta: number; cause: string }
@@ -26,6 +26,7 @@ export interface SimState {
   /** mulberry32 state — makes every run reproducible from its seed and resumable from a save. */
   rng: number
   seed: number
+  durationDays: GameDuration
   day: number
   /** Minutes since midnight of the current day; may briefly exceed 1440 before he lies down. */
   minute: number
@@ -59,9 +60,9 @@ export interface SimState {
 // ---------------------------------------------------------------------------------------------
 // Basics
 // ---------------------------------------------------------------------------------------------
-export function createState(seed = (Math.random() * 2 ** 32) >>> 0): SimState {
+export function createState(seed = (Math.random() * 2 ** 32) >>> 0, durationDays: GameDuration = CLOCK.totalDays): SimState {
   return {
-    version: 1, rng: seed >>> 0, seed: seed >>> 0,
+    version: 1, rng: seed >>> 0, seed: seed >>> 0, durationDays,
     day: 1, minute: CLOCK.wakeMinute,
     stats: { ...STATS.start },
     beans: BEANS.start,
@@ -210,7 +211,7 @@ export function endDay(s: SimState): BoundaryResult {
   if (s.today.coffee === 0) {
     deltas.push(...applyEffects(s, { happiness: DAILY.noCoffeeHappiness }, 'No coffee all day'))
   }
-  if (s.day >= CLOCK.totalDays) {
+  if (s.day >= s.durationDays) {
     s.finished = true
     closeWeekIfComplete(s, deltas, messages, true)
     return { deltas, messages, record, newWeek: false, finished: true }
@@ -537,6 +538,7 @@ export function computeEnding(s: SimState): EndingId {
 }
 
 export interface MonthSummary {
+  durationDays: GameDuration
   ending: EndingId
   title: string
   caption: string
@@ -552,6 +554,7 @@ export interface MonthSummary {
 export function monthSummary(s: SimState): MonthSummary {
   const ending = computeEnding(s)
   return {
+    durationDays: s.durationDays,
     ending, title: ENDINGS.titles[ending], caption: ENDINGS.captions[ending],
     score: computeScore(s), stamps: s.stamps, longestCombo: s.longestCombo,
     avgHappiness: Math.round(averageDailyHappiness(s) * 10) / 10,
@@ -564,7 +567,8 @@ export function reviveState(raw: unknown): SimState | null {
   if (!raw || typeof raw !== 'object') return null
   const r = raw as Partial<SimState>
   if (r.version !== 1 || typeof r.day !== 'number' || !r.stats) return null
-  const base = createState(typeof r.seed === 'number' ? r.seed : 1)
+  const durationDays = r.durationDays === 14 || r.durationDays === 30 ? r.durationDays : CLOCK.totalDays
+  const base = createState(typeof r.seed === 'number' ? r.seed : 1, durationDays)
   const merged = { ...base, ...r, stats: { ...base.stats, ...r.stats }, totals: { ...base.totals, ...r.totals },
     gauges: { ...base.gauges, ...r.gauges }, today: { ...base.today, ...r.today }, week: { ...base.week, ...r.week } } as SimState
   for (const k of STAT_KEYS) if (!Number.isFinite(merged.stats[k])) merged.stats[k] = STATS.start[k]
