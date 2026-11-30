@@ -186,7 +186,7 @@ export interface BoundaryResult {
 
 /**
  * Called when Wessel lies down for the night (at or after midnight, or earlier via "Go to
- * sleep"). Evaluates the day, then moves the clock to 08:00 of the next day and evaluates the
+ * sleep"). Evaluates the day, then moves the clock to the configured wake time of the next day and evaluates the
  * week boundary when a new week starts.
  */
 export function endDay(s: SimState): BoundaryResult {

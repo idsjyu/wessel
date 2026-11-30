@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.6 - 2026-11-30
+
+- Keep speech bubbles clear and sync wake-time messaging
+
 ## v0.1.5 - 2026-11-30
 
 - Lift speech bubbles clear of the character face

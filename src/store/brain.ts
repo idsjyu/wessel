@@ -625,7 +625,7 @@ export function newGame(seed?: number) {
   const st = store()
   st.set({ screen: 'playing', messages: [], flashes: [], card: null, modal: null, menu: null, summary: null, endingStage: null, placedMeal: null, paused: false, zoomRoom: null, mealSelection: [] })
   st.refreshHud()
-  st.say('System', 'Day 1, Monday 08:00. His girlfriend is away for 30 days. Keep Wessel happy until she is back.')
+  st.say('System', `Day 1, Monday ${formatClock(session.sim.minute)}. His girlfriend is away for 30 days. Keep Wessel happy until she is back.`)
   bubble('Good morning, apartment.')
   saveGame(session.sim)
   st.set({ hasSave: true, lastSave: Date.now() })
