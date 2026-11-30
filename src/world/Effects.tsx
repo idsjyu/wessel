@@ -261,7 +261,7 @@ function Bubbles() {
   const shown = useLiveFlag(() => wessel.visible)
   // Anchor the bubble at Wessel's crown. The CSS bubble supplies its own
   // centering, so Html must not apply a second `center` transform.
-  useFrame(() => { g.current.position.set(wessel.x, wessel.y + 1.87, wessel.z); g.current.visible = wessel.visible })
+  useFrame(() => { g.current.position.set(wessel.x, wessel.y + 2.15, wessel.z); g.current.visible = wessel.visible })
   return (
     <group ref={g}>
       {shown && screen === 'playing' && bubble && (

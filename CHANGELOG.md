@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.5 - 2026-11-30
+
+- Lift speech bubbles clear of the character face
+
 ## v0.1.4 - 2026-11-30
 
 - Rework calendar feed layout and align speech bubbles
