@@ -24,7 +24,7 @@ node scripts/smoke.mjs http://127.0.0.1:3000   # HTTP smoke check of a running s
 | Choose an action | Wessel walks there, plays the animation and the clock fast-forwards through the action. |
 | Double-click the floor / **Follow** button | Zoom into Wessel's room; the camera then follows him from room to room. In **Overview**, drag empty space to pan and scroll to zoom. |
 | Pause / 1x / 2x / 4x | Clock controls in the upper right (Space also toggles pause). |
-| Stamp button | Shows the 30-day stamp calendar. |
+| Calendar | Always-expanded 30-day calendar; weekdays and weekends use distinct colors. |
 | Gear (lower right) | Save, Resume last save, Restart month, Share result, Local leaderboard, How to play, Credits, Sound, Low walls. |
 | Esc | Closes menus. |
 

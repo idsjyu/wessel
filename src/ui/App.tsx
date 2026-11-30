@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { useGame } from '../store/gameStore'
 import { Scene } from '../world/Scene'
 import { ActionMenu } from './ActionMenu'
-import { ClockPanel, MessageBar, SettingsMenu, StatsPanel, Toast } from './Hud'
+import { ClockPanel, SettingsMenu, StatsPanel, Toast } from './Hud'
 import { Cards, EndingOverlay, Modals, RecapScreen, TitleScreen } from './Overlays'
 
 export function App() {
@@ -27,7 +27,6 @@ export function App() {
         <>
           <StatsPanel />
           <ClockPanel />
-          <MessageBar />
           <SettingsMenu />
           <ActionMenu />
           <Cards />

@@ -259,17 +259,18 @@ function Bubbles() {
   const thought = useGame(s => s.thought)
   const screen = useGame(s => s.screen)
   const shown = useLiveFlag(() => wessel.visible)
-  // Anchor the bubble at the crown so its tail points to Wessel, not beside him.
-  useFrame(() => { g.current.position.set(wessel.x, 2.02, wessel.z); g.current.visible = wessel.visible })
+  // Anchor the bubble at Wessel's crown. The CSS bubble supplies its own
+  // centering, so Html must not apply a second `center` transform.
+  useFrame(() => { g.current.position.set(wessel.x, wessel.y + 1.87, wessel.z); g.current.visible = wessel.visible })
   return (
     <group ref={g}>
       {shown && screen === 'playing' && bubble && (
-        <Html center position={[0, 0.25, 0]} style={{ pointerEvents: 'none' }} zIndexRange={[30, 0]}>
+        <Html position={[0, 0, 0]} style={{ pointerEvents: 'none' }} zIndexRange={[30, 0]}>
           <div className="speech" key={bubble.id}>{bubble.text}</div>
         </Html>
       )}
       {shown && screen === 'playing' && !bubble && thought && (
-        <Html center position={[0.55, 0.15, 0]} style={{ pointerEvents: 'none' }} zIndexRange={[30, 0]}>
+        <Html position={[0.55, 0, 0]} style={{ pointerEvents: 'none' }} zIndexRange={[30, 0]}>
           <div className="thought" key={thought}><span className="thought-icon">{HINT_ICONS[thought]}</span></div>
         </Html>
       )}

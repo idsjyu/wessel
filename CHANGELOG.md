@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.4 - 2026-11-30
+
+- Rework calendar feed layout and align speech bubbles
+
 ## v0.1.3 - 2026-11-30
 
 - Fix React and Drei synchronous unmount race

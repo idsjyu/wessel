@@ -1,4 +1,4 @@
-/** In-game HUD: stats (left), clock & calendar (upper right), messages (bottom), settings (lower right). */
+/** In-game HUD: stats (left), clock/calendar/feed (upper right), settings (lower right). */
 import { useEffect, useRef, useState } from 'react'
 import { setMuted, sfx, unlockAudio } from '../audio/sfx'
 import { CLOCK, STATS, STAT_KEYS, STAT_LABELS, VISUAL, WEEKLY, type StatKey } from '../sim/config'
@@ -105,7 +105,6 @@ export function ClockPanel() {
   const speed = useGame(s => s.speed)
   const menu = useGame(s => s.menu)
   const set = useGame(s => s.set)
-  const [cal, setCal] = useState(false)
   const wd = weekdayIndex(session.sim, hud.day)
   const workText = hud.work === 'offDay' ? 'Weekend' : hud.work === 'done' ? 'Worked today' : hud.work === 'missed' ? 'Skipped work' : 'Work 09:00-18:00'
   const setSpeed = (n: number) => { set({ speed: n, paused: false }); savePrefs({ muted: useGame.getState().muted, lowWalls: wallSettings.lowered, speed: n }) }
@@ -125,10 +124,10 @@ export function ClockPanel() {
         {CLOCK.speedSteps.map(n => (
           <button key={n} className={`chip ${speed === n && !paused ? 'active' : ''}`} onClick={() => setSpeed(n)}>{n}x</button>
         ))}
-        <button className={`chip ${cal ? 'active' : ''}`} onClick={() => setCal(!cal)} aria-label="Stamp calendar">{Icon.stamp}</button>
         {(paused || menu) && <span className="frozen">{paused ? 'Paused' : 'Time stops while choosing'}</span>}
       </div>
-      {cal && <Calendar />}
+      <Calendar />
+      <MessageBar />
     </section>
   )
 }
@@ -137,12 +136,12 @@ export function Calendar({ compact = false }: { compact?: boolean }) {
   const hud = useGame(s => s.hud)
   return (
     <div className={`calendar ${compact ? 'compact' : ''}`}>
-      {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <div key={`h${i}`} className="cal-head">{d}</div>)}
+      {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <div key={`h${i}`} className={`cal-head ${i >= 5 ? 'weekend' : 'weekday'}`}>{d}</div>)}
       {Array.from({ length: CLOCK.totalDays }).map((_, i) => {
         const day = i + 1
         const rec = hud.days.find(d => d.day === day)
         return (
-          <div key={day} className={`cal-day ${day === hud.day ? 'today' : ''} ${rec ? 'past' : ''} ${rec?.stamp ? 'stamped' : ''}`} title={rec ? `Day ${day}: average happiness ${Math.round(rec.avgHappiness)}` : `Day ${day}`}>
+          <div key={day} className={`cal-day ${weekdayIndex(session.sim, day) >= 5 ? 'weekend' : 'weekday'} ${day === hud.day ? 'today' : ''} ${rec ? 'past' : ''} ${rec?.stamp ? 'stamped' : ''}`} title={rec ? `Day ${day}: average happiness ${Math.round(rec.avgHappiness)}` : `Day ${day}`}>
             <span>{day}</span>
             {rec?.stamp && <i className="stamp-mark">{rec.combo > 1 ? `x${rec.combo}` : ''}</i>}
           </div>
@@ -159,7 +158,6 @@ export function MessageBar() {
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }) }, [messages.length])
   return (
     <section className="message-bar" aria-live="polite">
-      <div className="status-line"><i className="pulse" /> {status || 'Idle'}</div>
       <ul ref={log} className="message-log">
         {messages.map(m => (
           <li key={m.id} className={`msg msg-${m.speaker.toLowerCase()}`}>
@@ -171,6 +169,7 @@ export function MessageBar() {
           </li>
         ))}
       </ul>
+      <div className="status-line"><i className="pulse" /> {status || 'Idle'}</div>
     </section>
   )
 }
