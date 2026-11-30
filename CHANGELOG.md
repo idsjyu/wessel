@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.2 - 2026-11-30
+
+- Reflect updated rulebook and improve HUD interactions
+
 ## v0.1.1 - 2026-11-30
 
 - Add versioned release workflow: changelog, tags, checkpoint and GitHub mirror

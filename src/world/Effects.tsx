@@ -259,7 +259,8 @@ function Bubbles() {
   const thought = useGame(s => s.thought)
   const screen = useGame(s => s.screen)
   const shown = useLiveFlag(() => wessel.visible)
-  useFrame(() => { g.current.position.set(wessel.x, 2.25, wessel.z); g.current.visible = wessel.visible })
+  // Anchor the bubble at the crown so its tail points to Wessel, not beside him.
+  useFrame(() => { g.current.position.set(wessel.x, 2.02, wessel.z); g.current.visible = wessel.visible })
   return (
     <group ref={g}>
       {shown && screen === 'playing' && bubble && (

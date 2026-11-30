@@ -89,7 +89,7 @@ describe('meals', () => {
     s.stats.happiness = 50; s.stats.fullness = 20
     const r = completeAction(s, 'meal', { foods: ['salad'] })
     expect(s.stats.happiness).toBe(40)
-    expect(s.stats.fullness).toBe(30)
+    expect(s.stats.fullness).toBe(40)
     expect(r.lines.join(' ')).toMatch(/I like salad/)
   })
 })

@@ -42,11 +42,38 @@ function fitZoom(cam: THREE.OrthographicCamera, rect: Rect, w: number, h: number
 const HOUSE_RECT: Rect = [0, 0.1, HOUSE.width, HOUSE.depth]
 
 export function CameraRig() {
-  const { camera, size } = useThree()
+  const { camera, size, gl } = useThree()
   const cam = camera as THREE.OrthographicCamera
   const target = useMemo(() => new THREE.Vector3(HOUSE.center[0], 0, HOUSE.center[1]), [])
   const goal = useMemo(() => new THREE.Vector3(), [])
-  const state = useMemo(() => ({ init: false }), [])
+  const state = useMemo(() => ({ init: false, panX: 0, panY: 0, overviewScale: 1, drag: false, x: 0, y: 0 }), [])
+
+  useEffect(() => {
+    const el = gl.domElement
+    const down = (e: PointerEvent) => {
+      const st = useGame.getState()
+      if (st.screen !== 'playing' || st.zoomRoom || e.button !== 0) return
+      state.drag = true; state.x = e.clientX; state.y = e.clientY; el.setPointerCapture?.(e.pointerId)
+    }
+    const move = (e: PointerEvent) => {
+      if (!state.drag || useGame.getState().zoomRoom) return
+      state.panX += e.clientX - state.x
+      state.panY += e.clientY - state.y
+      state.x = e.clientX; state.y = e.clientY
+    }
+    const up = (e: PointerEvent) => { state.drag = false; el.releasePointerCapture?.(e.pointerId) }
+    const wheel = (e: WheelEvent) => {
+      if (useGame.getState().screen !== 'playing' || useGame.getState().zoomRoom) return
+      e.preventDefault()
+      state.overviewScale = THREE.MathUtils.clamp(state.overviewScale * Math.exp(e.deltaY * 0.001), 0.65, 1.8)
+    }
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', up)
+    el.addEventListener('pointercancel', up)
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => { el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('wheel', wheel) }
+  }, [gl, state])
 
   useEffect(() => {
     const d = cameraDir()
@@ -80,7 +107,7 @@ export function CameraRig() {
     // Overview leaves room for the HUD panels on the left on wide screens.
     const usableW = size.width - (size.width > 900 ? panel : 0)
     const usableH = size.height - (size.width > 900 ? 40 : 230)
-    const z = fitZoom(cam, rect, st.screen === 'recap' ? size.width * 0.5 : usableW, Math.max(200, usableH), pad)
+    const z = fitZoom(cam, rect, st.screen === 'recap' ? size.width * 0.5 : usableW, Math.max(200, usableH), pad) / (st.zoomRoom ? 1 : state.overviewScale)
     goal.set((rect[0] + rect[2]) / 2, 0.3, (rect[1] + rect[3]) / 2)
     // Shift so the scene centres in the usable area, not under the HUD.
     const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0)
@@ -89,6 +116,11 @@ export function CameraRig() {
     if (size.width <= 900) {
       const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1)
       goal.addScaledVector(up, -60 / z)
+    }
+    if (!st.zoomRoom && st.screen === 'playing') {
+      goal.addScaledVector(right, -state.panX / z)
+      const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1)
+      goal.addScaledVector(up, state.panY / z)
     }
     const k = state.init ? 1 - Math.exp(-dt * CAMERA.smoothing) : 1
     state.init = true

@@ -1,5 +1,5 @@
 /** In-game HUD: stats (left), clock & calendar (upper right), messages (bottom), settings (lower right). */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { setMuted, sfx, unlockAudio } from '../audio/sfx'
 import { CLOCK, STATS, STAT_KEYS, STAT_LABELS, VISUAL, WEEKLY, type StatKey } from '../sim/config'
 import { WEEKDAY_NAMES, formatClock, weekdayIndex } from '../sim/engine'
@@ -78,17 +78,18 @@ export function StatsPanel() {
           <span>Climbing trips</span>
           <span className={`count ${hud.weekClimbs >= WEEKLY.climbsTarget ? 'ok' : ''}`}>{hud.weekClimbs}/{WEEKLY.climbsTarget}</span>
         </div>
-        <div className="weekly-row">
+        <div className="weekly-row" title="Earn a stamp by finishing a day with an average Happiness of 90 or more.">
           <span className="stat-icon">{Icon.stamp}</span>
           <span>Stamps</span>
           <span className="count">{hud.stamps}</span>
         </div>
-        <div className="weekly-row">
+        <div className="weekly-row" title="A stamp on consecutive days increases the combo. Missing a stamp resets it.">
           <span className="stat-icon">{HINT_ICONS.girlfriend}</span>
           <span>Combo</span>
           <span className="count">{hud.combo > 0 ? `x${hud.combo}` : '-'} <small>best {hud.longestCombo}</small></span>
         </div>
       </div>
+      <div className="beans"><span className="stat-icon">{Icon.bean}</span> Coffee beans: <b>{hud.beans}</b> cup{hud.beans === 1 ? '' : 's'}</div>
       {hud.hints.length > 0 && (
         <ul className="hints">
           {hud.hints.map(h => <li key={h}><span className="stat-icon">{HINT_ICONS[h]}</span>{HINT_TEXT[h]}</li>)}
@@ -127,7 +128,6 @@ export function ClockPanel() {
         <button className={`chip ${cal ? 'active' : ''}`} onClick={() => setCal(!cal)} aria-label="Stamp calendar">{Icon.stamp}</button>
         {(paused || menu) && <span className="frozen">{paused ? 'Paused' : 'Time stops while choosing'}</span>}
       </div>
-      <div className="beans"><span className="stat-icon">{Icon.bean}</span> Coffee beans: <b>{hud.beans}</b> cup{hud.beans === 1 ? '' : 's'}</div>
       {cal && <Calendar />}
     </section>
   )
@@ -155,11 +155,13 @@ export function Calendar({ compact = false }: { compact?: boolean }) {
 export function MessageBar() {
   const messages = useGame(s => s.messages)
   const status = useGame(s => s.status)
+  const log = useRef<HTMLUListElement>(null)
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }) }, [messages.length])
   return (
     <section className="message-bar" aria-live="polite">
       <div className="status-line"><i className="pulse" /> {status || 'Idle'}</div>
-      <ul>
-        {messages.slice(-3).map(m => (
+      <ul ref={log} className="message-log">
+        {messages.map(m => (
           <li key={m.id} className={`msg msg-${m.speaker.toLowerCase()}`}>
             <span className="who">{m.speaker}</span>
             <span className="text">{m.text}</span>

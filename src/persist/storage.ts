@@ -129,6 +129,6 @@ export function recapSnaps(seed: number): Snap[] {
 // ---------------------------------------------------------------------------------------------
 export interface Prefs { muted: boolean; lowWalls: boolean; speed: number }
 export function loadPrefs(): Prefs {
-  return { muted: false, lowWalls: false, speed: 1, ...(read<Partial<Prefs>>(PREFS_KEY) ?? {}) }
+  return { muted: false, lowWalls: true, speed: 1, ...(read<Partial<Prefs>>(PREFS_KEY) ?? {}) }
 }
 export function savePrefs(p: Prefs): void { write(PREFS_KEY, p) }

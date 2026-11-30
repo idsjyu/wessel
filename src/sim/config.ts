@@ -39,8 +39,8 @@ export const CLOCK = {
   minutesPerSecond: 5,
   /** Speed multipliers offered in the clock panel. */
   speedSteps: [1, 2, 4] as const,
-  /** Wessel wakes up at 08:00. */
-  wakeMinute: 8 * 60,
+  /** Wessel wakes up at 07:00. */
+  wakeMinute: 7 * 60,
   /** Wessel goes to bed at midnight (minute 1440 of the current day). */
   bedMinute: 24 * 60,
   /** Weekday work: leave at 09:00, come back at 18:00. */
@@ -80,11 +80,11 @@ export const STATS = {
 
 /**
  * Passive change per in-game day. It is spread evenly across Wessel's WAKING day
- * (08:00 → 24:00 = `wakingMinutes`) rather than deducted at midnight. Nothing decays while
+ * (07:00 → 24:00 = `wakingMinutes`) rather than deducted at midnight. Nothing decays while
  * he sleeps.
  */
 export const PASSIVE = {
-  wakingMinutes: 16 * 60,
+  wakingMinutes: 17 * 60,
   perDay: {
     happiness: -30,
     stress: +20,
@@ -109,19 +109,15 @@ export const PASSIVE = {
 /** Thresholds that drive visual feedback on Wessel and the apartment. */
 export const VISUAL = {
   /**
-   * RULEBOOK CORRECTION: the rulebook says "Cleanliness 30 or below → dirty + flies" but the
-   * brief asks for a more intuitive default. Wessel looks dirty and attracts flies only at
-   * Wessel Cleanliness <= 10. Change this number to restore the rulebook value (30).
+   * Rulebook threshold: Wessel looks dirty and attracts flies at Cleanliness <= 30.
    */
-  wesselDirtyAtOrBelow: 10,
+  wesselDirtyAtOrBelow: 30,
   /** Mild smudges start appearing a bit earlier, as a warning. */
   wesselSmudgeAtOrBelow: 30,
   /**
-   * RULEBOOK CORRECTION: the rulebook says "Home Cleanliness 30 or below → dirty floor + flies".
-   * Intuitive default per the brief: the floor looks dirty and attracts flies at <= 20.
-   * Change this number to restore the rulebook value (30).
+   * Rulebook threshold: the floor looks dirty and attracts flies at Home Cleanliness <= 30.
    */
-  homeDirtyAtOrBelow: 20,
+  homeDirtyAtOrBelow: 30,
   heartsAtOrAbove: 90,
   steamAtOrAbove: 70,
   redFaceAtOrAbove: 90,
@@ -158,7 +154,7 @@ export const BEANS = {
    * PROVISIONAL: the rulebook only gives roasting Happiness +20. Roasting green beans at home
    * also adds a few cups to the jar so the roaster feels useful. Set to 0 for the strict rule.
    */
-  roastAmount: 2,
+  roastAmount: 0,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -178,7 +174,7 @@ export const MEAL = {
   groupEffects: {
     hearty: { happiness: +20, fullness: +80 },
     side: { happiness: +20, fullness: +5 },
-    disliked: { happiness: -10, fullness: +10 },
+    disliked: { happiness: -10, fullness: +20 },
   } satisfies Record<FoodGroup, Effects>,
   foods: [
     { id: 'malatang', label: 'Malatang', group: 'hearty', color: '#d9572b' },
@@ -225,68 +221,68 @@ export interface ActionDef {
 
 export const ACTIONS: Record<ActionId, ActionDef> = {
   coffee: {
-    label: 'Make & drink coffee', hint: 'Happiness +30, Stress -5 · uses 1 cup of beans',
-    minutes: 15, animSeconds: 3, effects: { happiness: +30, stress: -5 },
+    label: 'Make & drink coffee', hint: 'Happiness, Stress · uses 1 cup of beans',
+    minutes: 15, animSeconds: 3, effects: { happiness: +20, stress: -15 },
     startLine: 'Grinding... the best sound in the world.', doneLine: 'Ahh. Now I am a person.',
   },
   roast: {
-    label: 'Roast coffee beans', hint: `Happiness +20 · adds ${BEANS.roastAmount} cups of beans`,
-    minutes: 40, animSeconds: 3.5, effects: { happiness: +20 },
+    label: 'Roast coffee beans', hint: 'Happiness',
+    minutes: 30, animSeconds: 3.5, effects: { happiness: +20 },
     startLine: 'First crack... wait for it...', doneLine: 'Smells like a tiny Ethiopian hillside.',
   },
   meal: {
-    label: 'Eat the meal', hint: 'Each dish applies its own effect',
+    label: 'Eat the meal', hint: 'Happiness, Fullness',
     minutes: 30, animSeconds: 3.5, effects: {},
     startLine: 'Something smells good...', doneLine: 'Done.',
   },
   bath: {
-    label: 'Take a bath', hint: 'Happiness +10 · Cleanliness +0 (just soaking)',
-    minutes: 45, animSeconds: 3.5, effects: { happiness: +10 },
+    label: 'Take a bath', hint: 'Happiness, Stress',
+    minutes: 60, animSeconds: 3.5, effects: { happiness: +10, stress: -20 },
     startLine: 'A warm bath. Just floating.', doneLine: 'That was nice. Still not really clean, though.',
   },
   shower: {
-    label: 'Take a shower', hint: 'Cleanliness +100, Happiness -5 · he may refuse (30%)',
+    label: 'Take a shower', hint: 'Cleanliness, Happiness · he may refuse',
     minutes: 15, animSeconds: 3, effects: { wesselClean: +100, happiness: -5 },
     startLine: 'Fine. Fine! I am showering.', doneLine: 'Clean. Cold. Clean.',
   },
   game: {
-    label: 'Play a computer game', hint: 'Happiness +20, Stress -10',
-    minutes: 60, animSeconds: 3.5, effects: { happiness: +20, stress: -10 },
+    label: 'Play a computer game', hint: 'Happiness, Stress',
+    minutes: 60, animSeconds: 3.5, effects: { happiness: +20, stress: -25 },
     startLine: 'Just one round.', doneLine: 'Okay that was three rounds.',
   },
   piano: {
-    label: 'Play Piano', hint: 'Happiness +10',
-    minutes: 30, animSeconds: 3.5, effects: { happiness: +10 },
+    label: 'Play Piano', hint: 'Happiness, Stress',
+    minutes: 30, animSeconds: 3.5, effects: { happiness: +10, stress: -5 },
     startLine: 'A little tune I made up...', doneLine: 'Nobody heard that. Good.',
   },
   acoustic: {
-    label: 'Play acoustic guitar', hint: 'Happiness +10 · Acoustic gauge +10 (100 = Happiness +50)',
-    minutes: 30, animSeconds: 3.5, effects: { happiness: +10 },
+    label: 'Play acoustic guitar', hint: 'Happiness, Stress, Acoustic gauge',
+    minutes: 30, animSeconds: 3.5, effects: { happiness: +10, stress: -5 },
     startLine: 'G, C, D... G, C, D.', doneLine: 'My fingertips hurt in a good way.',
   },
   bass: {
-    label: 'Play bass guitar', hint: 'Happiness +15 · Bass gauge +10 (100 = Happiness +50)',
-    minutes: 30, animSeconds: 3.5, effects: { happiness: +15 },
+    label: 'Play bass guitar', hint: 'Happiness, Stress, Bass gauge',
+    minutes: 30, animSeconds: 3.5, effects: { happiness: +15, stress: -5 },
     startLine: 'Dum. Dum dum. Groove.', doneLine: 'The neighbours felt that one.',
   },
   vacuum: {
-    label: 'Run the robot vacuum', hint: 'Home Cleanliness +50, Happiness -10',
+    label: 'Run the robot vacuum', hint: 'Home Cleanliness, Happiness',
     minutes: 30, animSeconds: 3.5, effects: { homeClean: +50, happiness: -10 },
     startLine: 'Go, little guy. Do your thing.', doneLine: 'The floor is... visible again.',
   },
   laundry: {
-    label: 'Do the laundry', hint: 'Home Cleanliness +50, Happiness -10',
+    label: 'Do the laundry', hint: 'Home Cleanliness, Happiness',
     minutes: 30, animSeconds: 3.5, effects: { homeClean: +50, happiness: -10 },
     startLine: 'Sock. Sock. Where is the other sock.', doneLine: 'Laundry is hanging. I am a functioning adult.',
   },
   toilet: {
-    label: 'Toiletcation', hint: 'Stress -10, Cleanliness -5',
-    minutes: 20, animSeconds: 3, effects: { stress: -10, wesselClean: -5 },
+    label: 'Toiletcation', hint: 'Stress, Cleanliness',
+    minutes: 20, animSeconds: 3, effects: { stress: -15, wesselClean: -5 },
     startLine: 'Do not disturb.', doneLine: 'A small holiday. Very restorative.',
   },
   videoCall: {
-    label: 'Video call girlfriend', hint: 'Stress -10, Fullness -10',
-    minutes: 40, animSeconds: 3.5, effects: { stress: -10, fullness: -10 },
+    label: 'Video call girlfriend', hint: 'Stress, Fullness',
+    minutes: 40, animSeconds: 3.5, effects: { stress: -15, fullness: -10 },
     startLine: 'Hi! Can you hear me? Is it morning there?', doneLine: 'She says hi from Seoul. I miss her.',
   },
   laptop: {
@@ -305,32 +301,32 @@ export const ACTIONS: Record<ActionId, ActionDef> = {
     startLine: 'Good night, apartment.', doneLine: 'Morning already?',
   },
   work: {
-    label: 'Go to work', hint: 'Cleanliness -50, Stress +50 · back at 18:00',
+    label: 'Go to work', hint: 'Cleanliness, Stress · back at 18:00',
     minutes: 9 * 60, animSeconds: 3.5, effects: { wesselClean: -50, stress: +50 }, outing: true,
     startLine: 'Off to the office.', doneLine: 'Home. Work happened.',
   },
   run: {
-    label: 'Go for a 30-minute run', hint: 'Muscle +5, Cleanliness -80',
+    label: 'Go for a 30-minute run', hint: 'Muscle, Cleanliness',
     minutes: 30, animSeconds: 3, effects: { muscle: +5, wesselClean: -80 }, outing: true,
     startLine: 'Along the canal and back.', doneLine: 'I am... very... sweaty.',
   },
   climbSolo: {
-    label: 'Go climbing alone', hint: 'Muscle +10, Cleanliness -80, Happiness +10 · counts as a climbing trip',
+    label: 'Go climbing alone', hint: 'Muscle, Cleanliness, Happiness · counts as a climbing trip',
     minutes: 150, animSeconds: 3.5, effects: { muscle: +10, wesselClean: -80, happiness: +10 }, outing: true,
     startLine: 'Chalk bag, shoes... let us go.', doneLine: 'Sent the blue route!',
   },
   climbFriends: {
-    label: 'Go climbing with friends', hint: 'Like climbing alone + 1 social activity · Stress +10 (1st this week) or +20',
+    label: 'Go climbing with friends', hint: 'Muscle, Cleanliness, Happiness, Stress · counts as social activity',
     minutes: 180, animSeconds: 3.5, effects: { muscle: +10, wesselClean: -80, happiness: +10 }, outing: true,
     startLine: 'The crew is waiting at the gym.', doneLine: 'Fun. Also very loud. I need quiet now.',
   },
   buyCoffee: {
-    label: 'Go buy coffee', hint: `Restocks ${BEANS.purchaseAmount} cups of beans, Stress -10, Happiness +5`,
-    minutes: 30, animSeconds: 3, effects: { stress: -10, happiness: +5 }, outing: true,
+    label: 'Go buy coffee', hint: 'Coffee beans, Stress, Happiness',
+    minutes: 30, animSeconds: 3, effects: { stress: -15, happiness: +5 }, outing: true,
     startLine: 'The little roastery around the corner.', doneLine: 'Fresh beans. And I had one there.',
   },
   boardGames: {
-    label: 'Board game night', hint: '1 social activity · Stress +20 from the 2nd social activity this week',
+    label: 'Board game night', hint: 'Stress · counts as social activity',
     minutes: 150, animSeconds: 3.5, effects: {}, outing: true,
     startLine: 'Okay. I will go. For a bit.', doneLine: 'I won Catan. I will not mention it again. (He will.)',
   },

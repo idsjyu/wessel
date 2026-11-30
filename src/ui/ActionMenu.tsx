@@ -16,7 +16,7 @@ export const OBJECT_TITLES: Record<ObjectId, string> = {
 }
 
 export const OBJECT_ACTIONS: Record<ObjectId, ActionId[]> = {
-  fridge: ['meal'], table: ['meal'], coffeeStation: ['coffee'], roaster: ['roast'], piano: ['piano'],
+  fridge: ['meal'], table: [], coffeeStation: ['coffee'], roaster: ['roast'], piano: ['piano'],
   acousticGuitar: ['acoustic'], bassGuitar: ['bass'], computer: ['game'], vacuum: ['vacuum'], laundryRack: ['laundry'],
   toilet: ['toilet'], bathtub: ['bath'], shower: ['shower'], sofa: ['videoCall', 'laptop'], bed: ['nap', 'sleep'],
   frontDoor: ['work', 'run', 'climbSolo', 'climbFriends', 'buyCoffee'],
@@ -36,24 +36,26 @@ function FoodPicker({ onBack }: { onBack: () => void }) {
     else set({ mealSelection: [sel[1], id] })
   }
   const groups: { g: 'hearty' | 'side' | 'disliked'; title: string; fx: string }[] = [
-    { g: 'hearty', title: 'Hearty favourites', fx: 'Happiness +20, Fullness +80' },
-    { g: 'side', title: 'Little extras', fx: 'Happiness +20, Fullness +5' },
-    { g: 'disliked', title: 'Things he dislikes', fx: 'Happiness -10, Fullness +10' },
+    { g: 'hearty', title: 'Hearty favourites', fx: 'Affects Happiness and Fullness' },
+    { g: 'side', title: 'Little extras', fx: 'Affects Happiness and Fullness' },
+    { g: 'disliked', title: 'Things he dislikes', fx: 'Affects Happiness and Fullness' },
   ]
   const go = () => {
     if (!sel.length) { setErr('Pick at least one dish.'); return }
     sfx.open()
-    set({ menu: null, toast: 'Dishes taken out. Now click the dining table to serve them.' })
+    const e = issue('meal', { foods: sel })
+    if (e) { setErr(e); sfx.refuse(); return }
+    set({ mealSelection: [] })
   }
   return (
     <div className="food-picker">
-      <p className="menu-sub">Choose up to {MEAL.maxItemsPerMeal} dishes ({sel.length}/{MEAL.maxItemsPerMeal}), then serve them at the dining table. Each dish applies its own effect.</p>
+      <p className="menu-sub">Choose up to {MEAL.maxItemsPerMeal} dishes ({sel.length}/{MEAL.maxItemsPerMeal}). He will carry them straight to the table.</p>
       {groups.map(gr => (
         <div key={gr.g} className={`food-group food-${gr.g}`}>
           <div className="food-group-title">{gr.title} <small>{gr.fx}</small></div>
           <div className="food-items">
             {MEAL.foods.filter(f => f.group === gr.g).map(f => (
-              <button key={f.id} className={`food ${sel.includes(f.id) ? 'picked' : ''}`} onClick={() => toggle(f.id)} data-food={f.id}>
+              <button key={f.id} className={`food available ${sel.includes(f.id) ? 'picked' : ''}`} title="Available: click to choose" onClick={() => toggle(f.id)} data-food={f.id}>
                 <i style={{ background: f.color }} />{f.label}
               </button>
             ))}
@@ -63,7 +65,7 @@ function FoodPicker({ onBack }: { onBack: () => void }) {
       {err && <p className="menu-error">{err}</p>}
       <div className="menu-row">
         <button className="ghost" onClick={onBack}>Back</button>
-        <button className="primary" disabled={sel.length === 0} onClick={go} data-testid="take-out">Take out ({sel.length})</button>
+        <button className="primary" disabled={sel.length === 0} onClick={go} data-testid="serve-on-table">Serve on the table ({sel.length})</button>
       </div>
     </div>
   )
@@ -120,7 +122,7 @@ export function ActionMenu() {
         <ul className="menu-actions">
           {actions.map(a => {
             const def = ACTIONS[a]
-            const blocked = blockedReason(a) ?? (a === 'meal' && id === 'table' && !sel.length ? 'Pick one or two dishes at the fridge first.' : null)
+            const blocked = blockedReason(a) ?? (a === 'meal' && id === 'table' && !sel.length ? 'Choose dishes at the fridge first.' : null)
             const label = a === 'meal' ? (id === 'fridge' ? 'Choose dishes' : 'Serve the meal') : def.label
             const picked = sel.map(f => MEAL.foods.find(x => x.id === f)?.label ?? f).join(' + ')
             const conflict = def.outing && a !== 'work' && outingConflictsWithWork(s, a)
@@ -128,15 +130,16 @@ export function ActionMenu() {
             const done = a === 'acoustic' ? s.gauges.acousticDone : a === 'bass' ? s.gauges.bassDone : false
             return (
               <li key={a}>
-                <button className="action" disabled={!!busy || !!blocked} onClick={() => run(a)} data-action={a}>
+                <button className={`action ${blocked || busy ? 'unavailable' : 'available'}`} disabled={!!busy || !!blocked} onClick={() => run(a)} data-action={a}>
                   <span className="action-label">{label}</span>
+                  <span className="action-state">{blocked ? 'Unavailable' : 'Available'}</span>
                   <span className="action-hint">{def.hint}</span>
                   {a === 'meal' && sel.length > 0 && <span className="action-note">{id === 'table' ? 'On the counter: ' : 'Already picked: '}{picked}</span>}
                   {a === 'coffee' && <span className={`action-note ${hud.beans < 1 ? 'bad' : ''}`}>{Icon.bean} {hud.beans} cup{hud.beans === 1 ? '' : 's'} of beans left{hud.beans < 1 ? ' — roast or buy more!' : ''}</span>}
                   {gauge !== null && (
                     <span className="gauge"><span className="gauge-fill" style={{ width: `${Math.min(100, gauge)}%` }} /><em>{Math.round(gauge)}/{GAUGES.max}{done ? ' · mastered' : ''}</em></span>
                   )}
-                  {conflict && <span className="action-note warn">{Icon.warn} It is work time. He will hesitate. Skipping work: Stress +50, once today.</span>}
+                  {conflict && <span className="action-note warn">{Icon.warn} It is work time. He will hesitate. Skipping work affects Stress once today.</span>}
                   {blocked && <span className="action-note bad">{blocked}</span>}
                 </button>
               </li>

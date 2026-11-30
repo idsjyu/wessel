@@ -66,7 +66,7 @@ describe('player actions', () => {
     expect(finished).toBe(true)
     expect(S().beans).toBe(4)
     expect(S().today.coffee).toBe(1)
-    expect(S().stats.happiness).toBeGreaterThan(h0 + 20)
+    expect(S().stats.happiness).toBeGreaterThan(h0 + 10)
     expect(S().minute - m0).toBeGreaterThanOrEqual(ACTIONS.coffee.minutes)
   })
   it('two-item meal applies both dishes once', () => {

@@ -36,6 +36,7 @@ function Interactive({ id, children, ring = 0.55, ringAt }: { id: ObjectId; chil
     if (st.screen !== 'playing' || st.modal || st.card?.kind === 'night') return
     const busy = busyReason()
     if (busy) { st.set({ toast: `${busy}. Wait until he is done.`, menu: null }); return }
+    if (id === 'table') { st.set({ toast: 'Choose dishes at the fridge, then press Serve on the table.', menu: null }); return }
     st.set({ menu: { id, x: e.nativeEvent.clientX, y: e.nativeEvent.clientY }, settingsOpen: false })
   }
   const at = ringAt ?? [def.pos[0], def.pos[2]]

@@ -22,13 +22,13 @@ node scripts/smoke.mjs http://127.0.0.1:3000   # HTTP smoke check of a running s
 | --- | --- |
 | Click an object | Opens its action menu next to the object (time stops while the menu is open). |
 | Choose an action | Wessel walks there, plays the animation and the clock fast-forwards through the action. |
-| Double-click the floor / **Follow** button | Zoom into Wessel's room; the camera then follows him from room to room. **Overview** zooms back out. |
+| Double-click the floor / **Follow** button | Zoom into Wessel's room; the camera then follows him from room to room. In **Overview**, drag empty space to pan and scroll to zoom. |
 | Pause / 1x / 2x / 4x | Clock controls in the upper right (Space also toggles pause). |
 | Stamp button | Shows the 30-day stamp calendar. |
 | Gear (lower right) | Save, Resume last save, Restart month, Share result, Local leaderboard, How to play, Credits, Sound, Low walls. |
 | Esc | Closes menus. |
 
-The fridge or dining table opens a food picker: choose one or two dishes. The front door holds
+The fridge opens a food picker: choose one or two dishes, then press **Serve on the table** to begin. The dining table is no longer a separate serving step. The front door holds
 the outings: work, a run, climbing alone or with friends, and buying coffee. If an outing overlaps
 weekday work hours, Wessel hesitates. You can still send him, but he misses work, and that
 penalty applies once per day.
@@ -39,7 +39,7 @@ habits never fix his needs.
 
 ## Rules at a glance
 
-- Every day runs from 08:00 to midnight. Weekday work is 09:00 to 18:00. A day whose average
+- Every day runs from 07:00 to midnight. Weekday work is 09:00 to 18:00. A day whose average
   Happiness is 90 or more earns a stamp, and consecutive stamps form a combo.
 - Six stats are tracked: Happiness, Stress, Fullness, Muscle (can exceed 100), Wessel Cleanliness and Home
   Cleanliness. Every stat change from an action or event shows its cause and a signed number.

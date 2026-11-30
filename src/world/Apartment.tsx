@@ -12,7 +12,7 @@ import { Box } from './Part'
 import { INK, crayonTexture, floorTexture, grimeTexture, ink, inkUnique, toonRamp } from './materials'
 import { HOUSE, ROOMS, WALLS, WALL_HEIGHTS, WALL_THICKNESS, northZ, type WallDef } from './layout'
 
-export const wallSettings = { lowered: false }
+export const wallSettings = { lowered: true }
 
 const WALL_COLOR = '#efe3cc'
 const CAP_COLOR = '#5a4a3e'
@@ -32,8 +32,9 @@ function wallPieces(w: WallDef, h: number): Seg[] {
     if (o.kind === 'window') {
       out.push({ x0: s, x1: e, y0: 0, y1: 0.85 })
       if (h > 2.05) out.push({ x0: s, x1: e, y0: 2.05, y1: h })
-    } else if ((o.kind === 'door' || o.kind === 'glassdoor') && h > 2.1) {
-      out.push({ x0: s, x1: e, y0: 2.08, y1: h })
+    } else if (o.kind === 'door' || o.kind === 'glassdoor') {
+      // Doors are gaps at every wall height. Low and mid walls used to swallow them.
+      if (h > 2.1) out.push({ x0: s, x1: e, y0: 2.08, y1: h })
     }
     cur = e
   }
