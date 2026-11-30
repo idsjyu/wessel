@@ -43,7 +43,7 @@ function Interactive({ id, children, ring = 0.55, ringAt }: { id: ObjectId; chil
   return (
     <group onPointerOver={onOver} onPointerOut={onOut} onClick={onClick} name={`obj-${id}`}>
       {children}
-      {(hovered || menuOpen) && (
+      {hovered && !menuOpen && (
         <>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[at[0], 0.02, at[1]]} material={ink(PALETTE.coral, { transparent: true, opacity: 0.55 })}>
             <ringGeometry args={[ring * 0.86, ring, 40]} />

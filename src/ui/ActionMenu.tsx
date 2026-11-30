@@ -83,7 +83,7 @@ export function ActionMenu() {
 
   useLayoutEffect(() => {
     if (!menu) return
-    setErr(null); setPicking(false)
+    setErr(null); setPicking(menu.id === 'fridge')
   }, [menu?.id, menu?.x, menu?.y])
 
   useLayoutEffect(() => {

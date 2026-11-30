@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.10 - 2026-11-30
+
+- Simplify action menus and system message feed
+
 ## v0.1.9 - 2026-11-30
 
 - Refine title copy and run selection controls
