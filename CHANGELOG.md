@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.11 - 2026-11-30
+
+- Simplify food picker categories
+
 ## v0.1.10 - 2026-11-30
 
 - Simplify action menus and system message feed

@@ -35,10 +35,9 @@ function FoodPicker({ onBack }: { onBack: () => void }) {
     else if (sel.length < MEAL.maxItemsPerMeal) set({ mealSelection: [...sel, id] })
     else set({ mealSelection: [sel[1], id] })
   }
-  const groups: { g: 'hearty' | 'side' | 'disliked'; title: string; fx: string }[] = [
-    { g: 'hearty', title: 'Hearty favourites', fx: 'Affects Happiness and Fullness' },
-    { g: 'side', title: 'Little extras', fx: 'Affects Happiness and Fullness' },
-    { g: 'disliked', title: 'Things he dislikes', fx: 'Affects Happiness and Fullness' },
+  const groups: { g: 'main' | 'side'; title: string; fx: string }[] = [
+    { g: 'main', title: 'Main dishes', fx: 'Affects Happiness and Fullness' },
+    { g: 'side', title: 'Side dishes', fx: 'Affects Happiness and Fullness' },
   ]
   const go = () => {
     if (!sel.length) { setErr('Pick at least one dish.'); return }
@@ -54,7 +53,7 @@ function FoodPicker({ onBack }: { onBack: () => void }) {
         <div key={gr.g} className={`food-group food-${gr.g}`}>
           <div className="food-group-title">{gr.title} <small>{gr.fx}</small></div>
           <div className="food-items">
-            {MEAL.foods.filter(f => f.group === gr.g).map(f => (
+          {MEAL.foods.filter(f => gr.g === 'main' ? f.group !== 'side' : f.group === 'side').map(f => (
               <button key={f.id} className={`food available ${sel.includes(f.id) ? 'picked' : ''}`} title="Available: click to choose" onClick={() => toggle(f.id)} data-food={f.id}>
                 <i style={{ background: f.color }} />{f.label}
               </button>
