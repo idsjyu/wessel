@@ -1,4 +1,3 @@
-import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/main.css'
 import { setMuted, unlockAudio } from './audio/sfx'
@@ -27,7 +26,10 @@ window.addEventListener('error', () => {
   const msg = boot.querySelector('.boot-msg')
   if (msg) msg.innerHTML = 'Something went wrong while loading. <button onclick="location.reload()">Retry</button>'
 })
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+// Drei's Html uses a secondary React root. React 19 StrictMode's development-only
+// mount/unmount replay can synchronously unmount that root while R3F is rendering,
+// producing "Attempted to synchronously unmount a root" on the game page.
+createRoot(document.getElementById('root')!).render(<App />)
 // Hide the loader once the first frames (scene build, textures) have rendered.
 requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
   boot?.classList.add('gone')

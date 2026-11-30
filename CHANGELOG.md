@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.3 - 2026-11-30
+
+- Fix React and Drei synchronous unmount race
+
 ## v0.1.2 - 2026-11-30
 
 - Reflect updated rulebook and improve HUD interactions
