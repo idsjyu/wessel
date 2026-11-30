@@ -75,3 +75,14 @@ weights, movement speeds, snapshots and endings.
 
 The Patrick Hand font is by Patrick Wagesreiter, under the SIL Open Font License 1.1 (`public/fonts/PatrickHand-OFL.txt`).
 The game is built with React, three.js, React Three Fiber, Drei and Zustand (MIT).
+
+## Versions and GitHub
+
+Every change is shipped as a numbered version:
+
+```sh
+export GAME_RUNTIME=<Manus game runtime directory>
+pnpm release --message "Short summary of the change" [--bump patch|minor|major]
+```
+
+The script integrates the latest `origin/main`, bumps `package.json`, adds a `CHANGELOG.md` entry, runs the typecheck and tests, commits, tags `vX.Y.Z`, records the Manus checkpoint (push to `origin main`) and mirrors `main` plus the tag to GitHub (`idsjyu/wessel`, remote `github`). The Manus-managed repository stays the source of truth; GitHub is a mirror, so make changes here rather than on GitHub. Generated share images (`assets/share/*.png`) are restored from `assets.lock.json` and are not stored in Git.

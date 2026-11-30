@@ -1,0 +1,9 @@
+# Changelog
+
+## v0.1.1 - 2026-11-30
+
+- Add versioned release workflow: changelog, tags, checkpoint and GitHub mirror
+
+## v0.1.0 - 2026-11-30
+
+- First playable release: 30-day picture-book life-sim with object menus, autonomous routine, stamps and combos, 10 illustrated endings, split-screen recap, local save, history and leaderboard.

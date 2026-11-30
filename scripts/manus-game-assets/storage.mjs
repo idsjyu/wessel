@@ -84,7 +84,7 @@ export async function uploadGameFile(file, { env = process.env, fetchFn = fetch 
     if ((!font && bytes.length > MAX_BYTES) || bytes.length !== info.size) throw new Error('Storage file changed while reading')
   } finally { await handle.close() }
   const sha256 = createHash('sha256').update(bytes).digest('hex')
-  const objectKey = `game/sha256/${sha256}${extension}`
+  const objectKey = `public/game/sha256/${sha256}${extension}`
   const presign = new URL('v1/storage/presign/put', `${config.url}/`)
   presign.searchParams.set('path', objectKey)
   let signed
