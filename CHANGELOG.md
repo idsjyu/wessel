@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.7 - 2026-11-30
+
+- Refine calendar sizing, panel spacing, and message scrolling
+
 ## v0.1.6 - 2026-11-30
 
 - Keep speech bubbles clear and sync wake-time messaging

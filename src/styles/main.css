@@ -67,7 +67,7 @@ button.link { border: 0; background: none; cursor: pointer; text-decoration: und
 .menu-row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
 
 /* ---------- stats (left) ---------- */
-.stats-panel { left: 14px; top: calc(14px + var(--safe-t)); width: 262px; padding: 12px 14px 12px; max-height: calc(100% - 150px); overflow-y: auto; overflow-x: hidden; }
+.stats-panel { left: 14px; top: calc(14px + var(--safe-t)); width: 262px; padding: 16px 18px 16px; max-height: calc(100% - 150px); overflow-y: auto; overflow-x: hidden; }
 .stat { position: relative; margin-bottom: 7px; padding: 2px 4px; border-radius: 10px; transition: background 0.3s; }
 .stat-head { display: flex; align-items: center; gap: 6px; font-size: 16px; }
 .stat-name { flex: 1; }
@@ -102,7 +102,7 @@ button.link { border: 0; background: none; cursor: pointer; text-decoration: und
 .hints li { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
 
 /* ---------- clock (upper right) ---------- */
-.clock-panel { right: 14px; top: calc(14px + var(--safe-t)); width: 330px; max-height: calc(100% - 28px - var(--safe-t) - var(--safe-b)); overflow-y: auto; padding: 10px 14px 10px; }
+.clock-panel { right: 14px; top: calc(14px + var(--safe-t)); width: 330px; max-height: calc(100% - 28px - var(--safe-t) - var(--safe-b)); overflow-y: auto; padding: 14px 18px 16px; }
 .clock-top { display: flex; justify-content: space-between; align-items: flex-start; }
 .day { font-size: 28px; color: var(--cobalt); }
 .day small { font-size: 17px; color: var(--ink-soft); }
@@ -111,12 +111,12 @@ button.link { border: 0; background: none; cursor: pointer; text-decoration: und
 .tag.work { background: #f4d6b3; }
 .tag.free { background: #d5e6c8; }
 .time { font-size: 40px; line-height: 1; letter-spacing: 1px; }
-.clock-controls { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.clock-controls { display: flex; gap: 6px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
 .frozen { font-size: 14px; color: var(--coral); }
 .beans { margin-top: 6px; font-size: 15px; display: flex; align-items: center; gap: 5px; }
-.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 100%; margin-top: 8px; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; width: calc(100% - 12px); justify-self: center; margin-top: 12px; }
 .cal-head { text-align: center; font-size: 13px; }
-.cal-head.weekday, .cal-day.weekday { color: var(--cobalt); }
+.cal-head.weekday, .cal-day.weekday { color: var(--ink); }
 .cal-head.weekend, .cal-day.weekend { color: var(--coral); }
 .cal-day { position: relative; aspect-ratio: 1; border: 1.5px solid rgba(43,37,34,0.45); border-radius: 6px 8px 5px 7px; font-size: 13px; display: grid; place-items: center; }
 .cal-day.past { background: var(--paper-2); }
@@ -126,11 +126,11 @@ button.link { border: 0; background: none; cursor: pointer; text-decoration: und
 .stamp-mark { position: absolute; bottom: -2px; right: 0; font-size: 10px; font-style: normal; color: var(--coral); }
 
 /* ---------- messages (fixed window below the calendar) ---------- */
-.message-bar { width: 100%; pointer-events: none; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.message-bar { width: 100%; pointer-events: none; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .status-line { order: 2; align-self: stretch; display: flex; align-items: center; gap: 8px; background: var(--ink); color: #fffaf0; padding: 5px 12px; border-radius: 12px 14px 10px 12px; font-size: 16px; }
 .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); animation: blink 1.2s infinite; }
 .message-bar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.message-log { order: 1; height: 180px; max-height: 28vh; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding-right: 3px !important; scrollbar-color: var(--cobalt) var(--paper-2); }
+.message-log { order: 1; height: 180px; max-height: 28vh; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding: 0 10px 8px 0 !important; border-bottom: 2px dashed rgba(43,37,34,0.35); scrollbar-gutter: stable; scrollbar-color: var(--cobalt) var(--paper-2); }
 .msg { background: rgba(255, 250, 240, 0.94); border: 2px solid var(--ink); border-radius: 14px 18px 12px 16px; padding: 4px 10px; font-size: 16px; animation: slideUp 0.35s; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
 .msg:not(:last-child) { opacity: 0.72; }
 .who { color: var(--cobalt); }
@@ -289,14 +289,14 @@ button.link { border: 0; background: none; cursor: pointer; text-decoration: und
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
   .app { font-size: 15px; }
-  .stats-panel { width: 200px; padding: 8px 10px; left: 8px; top: 8px; max-height: 52%; }
+  .stats-panel { width: 200px; padding: 12px 14px; left: 8px; top: 8px; max-height: 52%; }
   .panel-title { font-size: 20px; margin-bottom: 2px; }
   .stat { margin-bottom: 4px; }
   .stat-head { font-size: 13px; }
   .stat-val { font-size: 15px; }
   .meter, .meter-over { height: 9px; }
   .weekly-row, .hints { font-size: 13px; }
-  .clock-panel { width: 250px; right: 8px; top: 8px; padding: 6px 10px; }
+  .clock-panel { width: 250px; right: 8px; top: 8px; padding: 10px 14px 12px; }
   .day { font-size: 21px; }
   .time { font-size: 28px; }
   .chip { height: 30px; min-width: 30px; padding: 0 6px; font-size: 14px; }
@@ -312,18 +312,18 @@ button.link { border: 0; background: none; cursor: pointer; text-decoration: und
   .wordmark { font-size: 64px; }
 }
 @media (max-width: 560px) {
-  .stats-panel { width: 168px; }
+  .stats-panel { width: 168px; padding-left: 12px; padding-right: 12px; }
   .stat-name { font-size: 12px; }
   .hints { display: none; }
-  .clock-panel { width: 200px; }
+  .clock-panel { width: 200px; padding-left: 12px; padding-right: 12px; }
   .message-log { height: 140px; }
   .beans { font-size: 13px; }
   .action-menu { width: calc(100% - 20px) !important; left: 10px !important; }
 }
 @media (max-width: 420px) {
-  .stats-panel { width: 148px; padding: 6px 8px; }
+  .stats-panel { width: 148px; padding: 10px 10px 12px; }
   .stat-chip { max-width: 140px; font-size: 12px; }
-  .clock-panel { width: 160px; padding: 5px 8px; }
+  .clock-panel { width: 160px; padding: 8px 10px 10px; }
   .clock-top { flex-direction: column; }
   .weekday, .beans, .frozen { display: none; }
   .chip { min-width: 26px; height: 26px; padding: 0 4px; }
