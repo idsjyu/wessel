@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.9 - 2026-11-30
+
+- Refine title copy and run selection controls
+
 ## v0.1.8 - 2026-11-30
 
 - Add selectable run lengths and redesign the first screen

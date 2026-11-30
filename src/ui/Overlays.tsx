@@ -154,12 +154,15 @@ export function TitleScreen() {
     <div className="title-screen">
       <div className="title-card panel">
         <h1 className="wordmark" aria-label="Wessel"><span>W</span><span>e</span><span>s</span><span>s</span><span>e</span><span>l</span></h1>
-        <p className="tagline">A coffee-addicted, introverted, sensitive Dutch man staying alone in the apartment while his Korean girlfriend is away to see her family.</p>
-        <div className="title-buttons">
-          {hasSave && <button className="primary" onClick={() => { unlockAudio(); sfx.open(); resumeGame() }} data-testid="resume">Resume month</button>}
-          <button className={hasSave ? 'ghost' : 'primary'} onClick={() => { unlockAudio(); sfx.open(); newGame(14) }} data-testid="new-two-week-game">2-week run</button>
-          <button className="primary" onClick={() => { unlockAudio(); sfx.open(); newGame(30) }} data-testid="new-month-game">1-month run</button>
+        <p className="tagline">A coffee-addicted Dutch man staying alone in the apartment while his Korean girlfriend is away to see her family.</p>
+        <div className="duration-select">
+          <span className="select-label">Select:</span>
+          <button className="primary" onClick={() => { unlockAudio(); sfx.open(); newGame(14) }} data-testid="new-two-week-game">2-week</button>
+          <button className="primary" onClick={() => { unlockAudio(); sfx.open(); newGame(30) }} data-testid="new-month-game">1-month</button>
         </div>
+        {hasSave && <div className="resume-row">
+          <button className="ghost" onClick={() => { unlockAudio(); sfx.open(); resumeGame() }} data-testid="resume">Resume</button>
+        </div>}
         <div className="title-links">
           <button className="link" onClick={() => set({ modal: { kind: 'help' } })}>How to play</button>
           <button className="link" onClick={() => set({ modal: { kind: 'leaderboard' } })}>Leaderboard</button>
