@@ -15,6 +15,8 @@ import { Box, Cyl, Part } from './Part'
 import { PALETTE, ink } from './materials'
 import { OBJECTS, type ObjectId } from './layout'
 import { useLiveFlag } from './liveFlag'
+import { ASSETS } from './assets/catalog'
+import { FURNITURE_ENTITIES } from './validation'
 
 function Interactive({ id, children, ring = 0.55, ringAt }: { id: ObjectId; children: ReactNode; ring?: number; ringAt?: [number, number] }) {
   const hovered = useGame(s => s.hovered === id)
@@ -90,11 +92,11 @@ function Kitchen() {
   )
 }
 
-function Fridge() {
+function FridgeAsset() {
+  const size: [number, number, number] = [...ASSETS.fridge.bounds.size]
   return (
-    <Interactive id="fridge" ringAt={[1.0, 3.8]}>
-      <group position={[0.36, 0, 3.8]}>
-        <Box s={[0.66, 1.85, 0.66]} p={[0, 0.925, 0]} c="#f7f4ee" />
+    <group>
+        <Box s={size} p={[0, size[1] / 2, 0]} c="#f7f4ee" />
         <Box s={[0.02, 0.02, 0.6]} p={[0.335, 1.2, 0]} c="#d8d2c6" outline={false} />
         <Box s={[0.03, 0.4, 0.04]} p={[0.35, 1.5, 0.22]} c="#b9c2cc" />
         <Box s={[0.03, 0.3, 0.04]} p={[0.35, 0.9, 0.22]} c="#b9c2cc" />
@@ -102,6 +104,16 @@ function Fridge() {
         <mesh position={[0.336, 1.55, -0.08]} rotation={[0, Math.PI / 2, 0]} material={ink('#fff7e0')}><planeGeometry args={[0.22, 0.28]} /></mesh>
         <mesh position={[0.338, 1.58, -0.08]} rotation={[0, Math.PI / 2, 0]} material={ink(PALETTE.coral)}><circleGeometry args={[0.05, 12]} /></mesh>
         <mesh position={[0.338, 1.68, 0.05]} rotation={[0, Math.PI / 2, 0]} material={ink(PALETTE.cobalt)}><circleGeometry args={[0.025, 10]} /></mesh>
+    </group>
+  )
+}
+
+function Fridge() {
+  const entity = FURNITURE_ENTITIES.find(item => item.id === 'fridge')!
+  return (
+    <Interactive id="fridge" ringAt={[1.0, 3.8]}>
+      <group position={[entity.anchor.position[0], 0, entity.anchor.position[1]]} rotation-y={entity.anchor.yaw}>
+        <FridgeAsset />
       </group>
     </Interactive>
   )

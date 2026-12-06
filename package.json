@@ -1,7 +1,7 @@
 {
   "name": "wessel",
   "private": true,
-  "version": "0.1.11",
+  "version": "0.1.12",
   "type": "module",
   "scripts": {
     "dev": "node scripts/manus-game-assets/restore.mjs && vite --config scripts/manus-game-assets/vite.config.mjs",
