@@ -10,6 +10,16 @@
 - [x] Preserve current rendering, interaction behavior, navigation, and simulation behavior.
 - [x] Run typecheck, all tests, production build, diff checks, and the versioned release workflow.
 
+## Phase 2 — player asset fixture
+
+- [x] Register the supplied Wessel GLB in managed Three.js storage with a stable asset path.
+- [x] Keep the existing mutable driver root, yaw smoothing, camera, movement, interaction, collision placement, and shadow contract.
+- [x] Replace Wessel's procedural render with the imported model while keeping the girlfriend procedural fixture unchanged.
+- [x] Add a deterministic relaxed-pose deformation fallback because the supplied GLB has no skeleton or animation clips.
+- [x] Map the existing shoulder, elbow, walk, and body-motion targets into the imported model path and preserve prop visibility.
+- [x] Stabilize Drei DOM overlays with a shared portal and visibility toggles so screen transitions do not unmount secondary roots during render.
+- [x] Add focused asset registration and non-T-pose deformation tests; verify preview, typecheck, tests, and production build.
+
 ## Later migration phases
 
 - [ ] Convert all furniture geometry to local-space asset components.

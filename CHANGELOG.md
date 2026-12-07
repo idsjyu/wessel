@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.13 - 2026-12-07
+
+- Replace Wessel player with registered GLB and stabilize 3D DOM overlays
+
 ## v0.1.12 - 2026-12-06
 
 - Start scalable 3D world migration

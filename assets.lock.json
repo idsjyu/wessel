@@ -1,6 +1,10 @@
 {
   "version": 2,
   "groups": {
+    "models": {
+      "name": "Models",
+      "order": 20
+    },
     "share": {
       "name": "Share",
       "order": 10
@@ -8,6 +12,13 @@
   },
   "bundles": {},
   "assets": {
+    "assets/models/t_pose_character_v3_slim_neck_round_head.glb": {
+      "path": "/manus-storage/public/game/sha256/7a045b8b7583fb960a709bff2e2209f797f5a6dc6cafce90db926164aef000cf.glb",
+      "sha256": "sha256:7a045b8b7583fb960a709bff2e2209f797f5a6dc6cafce90db926164aef000cf",
+      "size": 2262320,
+      "assetType": "model",
+      "groupId": "models"
+    },
     "assets/share/favicon.png": {
       "path": "/manus-storage/game/sha256/7d6e8a6d879610b24cf32f2a2f77d9f27de3a4b4ba3d0261ee1dd708f65aa2ee.png",
       "sha256": "sha256:7d6e8a6d879610b24cf32f2a2f77d9f27de3a4b4ba3d0261ee1dd708f65aa2ee",

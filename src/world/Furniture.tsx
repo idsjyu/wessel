@@ -17,6 +17,7 @@ import { OBJECTS, type ObjectId } from './layout'
 import { useLiveFlag } from './liveFlag'
 import { ASSETS } from './assets/catalog'
 import { FURNITURE_ENTITIES } from './validation'
+import { HTML_PORTAL } from './htmlPortal'
 
 function Interactive({ id, children, ring = 0.55, ringAt }: { id: ObjectId; children: ReactNode; ring?: number; ringAt?: [number, number] }) {
   const hovered = useGame(s => s.hovered === id)
@@ -42,19 +43,20 @@ function Interactive({ id, children, ring = 0.55, ringAt }: { id: ObjectId; chil
     st.set({ menu: { id, x: e.nativeEvent.clientX, y: e.nativeEvent.clientY }, settingsOpen: false })
   }
   const at = ringAt ?? [def.pos[0], def.pos[2]]
+  const labelVisible = hovered && !menuOpen
   return (
     <group onPointerOver={onOver} onPointerOut={onOut} onClick={onClick} name={`obj-${id}`}>
       {children}
-      {hovered && !menuOpen && (
-        <>
+      <>
+        {labelVisible && (
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[at[0], 0.02, at[1]]} material={ink(PALETTE.coral, { transparent: true, opacity: 0.55 })}>
             <ringGeometry args={[ring * 0.86, ring, 40]} />
           </mesh>
-          <Html position={def.pos} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-            <div className="obj-label">{def.label}</div>
-          </Html>
-        </>
-      )}
+        )}
+        <Html portal={HTML_PORTAL} position={def.pos} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+          <div className={labelVisible ? 'obj-label' : 'obj-label r3f-html-hidden'}>{def.label}</div>
+        </Html>
+      </>
     </group>
   )
 }
@@ -150,7 +152,9 @@ function CoffeeStation() {
         </group>
         <group ref={warn} position={[-0.32, 1.55, 0.02]}>
           <mesh material={ink('#e5452f')}><circleGeometry args={[0.11, 18]} /></mesh>
-          {empty && <Html center position={[0, 0, 0.01]} style={{ pointerEvents: 'none' }} zIndexRange={[10, 0]}><div className="warn-bang">!</div></Html>}
+          <Html portal={HTML_PORTAL} center position={[0, 0, 0.01]} style={{ pointerEvents: 'none' }} zIndexRange={[10, 0]}>
+            <div className={empty ? 'warn-bang' : 'warn-bang r3f-html-hidden'}>!</div>
+          </Html>
         </group>
       </group>
     </Interactive>

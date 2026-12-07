@@ -14,6 +14,7 @@ import { Character, GIRLFRIEND_LOOK, WESSEL_LOOK, type Mood } from './Character'
 import { PALETTE, ink } from './materials'
 import { HINT_ICONS } from '../ui/icons'
 import { useLiveFlag } from './liveFlag'
+import { HTML_PORTAL } from './htmlPortal'
 
 /** Translate stats into Wessel's look every frame. */
 function updateLook() {
@@ -245,7 +246,9 @@ function Zzz() {
     <group ref={g}>
       {[0, 1, 2].map(i => (
         <Billboard key={i}>
-          {asleep && <Html center style={{ pointerEvents: 'none' }} zIndexRange={[5, 0]}><div className="zzz">z</div></Html>}
+          <Html portal={HTML_PORTAL} center style={{ pointerEvents: 'none' }} zIndexRange={[5, 0]}>
+            <div className={asleep ? 'zzz' : 'zzz r3f-html-hidden'}>z</div>
+          </Html>
         </Billboard>
       ))}
     </group>
@@ -262,18 +265,16 @@ function Bubbles() {
   // Anchor the bubble at Wessel's crown. The CSS bubble supplies its own
   // centering, so Html must not apply a second `center` transform.
   useFrame(() => { g.current.position.set(wessel.x, wessel.y + 2.15, wessel.z); g.current.visible = wessel.visible })
+  const showBubble = shown && screen === 'playing' && !!bubble
+  const showThought = shown && screen === 'playing' && !bubble && !!thought
   return (
     <group ref={g}>
-      {shown && screen === 'playing' && bubble && (
-        <Html position={[0, 0, 0]} style={{ pointerEvents: 'none' }} zIndexRange={[30, 0]}>
-          <div className="speech" key={bubble.id}>{bubble.text}</div>
-        </Html>
-      )}
-      {shown && screen === 'playing' && !bubble && thought && (
-        <Html position={[0.55, 0, 0]} style={{ pointerEvents: 'none' }} zIndexRange={[30, 0]}>
-          <div className="thought" key={thought}><span className="thought-icon">{HINT_ICONS[thought]}</span></div>
-        </Html>
-      )}
+      <Html portal={HTML_PORTAL} position={[0, 0, 0]} style={{ pointerEvents: 'none' }} zIndexRange={[30, 0]}>
+        <div className={showBubble ? 'speech' : 'speech r3f-html-hidden'}>{bubble?.text ?? ''}</div>
+      </Html>
+      <Html portal={HTML_PORTAL} position={[0.55, 0, 0]} style={{ pointerEvents: 'none' }} zIndexRange={[30, 0]}>
+        <div className={showThought ? 'thought' : 'thought r3f-html-hidden'}><span className="thought-icon">{thought ? HINT_ICONS[thought] : null}</span></div>
+      </Html>
     </group>
   )
 }

@@ -4,11 +4,12 @@
  * driven by a mutable `CharDriver` (position, yaw, pose, look) that the behaviour controller
  * updates; this component only reads it every frame and animates joints toward pose targets.
  */
-import { Outlines } from '@react-three/drei'
+import { Outlines, useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef, type ReactNode } from 'react'
+import { Suspense, useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { INK, PALETTE, ink, inkUnique } from './materials'
+import { deformPlayerModelVertices, PLAYER_MODEL_ASSET, PLAYER_MODEL_URL, type PlayerModelPose } from './assets/playerModel'
 
 export type PoseId =
   | 'stand' | 'walk' | 'sit' | 'sitType' | 'sitEat' | 'sitGame' | 'lounge' | 'sofaCall' | 'sleep'
@@ -37,7 +38,7 @@ export function makeDriver(x = 0, z = 0, yaw = 0): CharDriver {
 // ---------------------------------------------------------------------------------------------
 // Pose targets
 // ---------------------------------------------------------------------------------------------
-interface J {
+export interface J {
   rootY: number; pitch: number; spine: number; spineRoll: number; neck: number; headYaw: number; headRoll: number
   sLx: number; sLz: number; sRx: number; sRz: number; eL: number; eR: number
   hLx: number; hLz: number; hRx: number; hRz: number; kL: number; kR: number
@@ -160,7 +161,7 @@ export const GIRLFRIEND_LOOK: CharacterLook = { skin: '#f4d2b4', top: PALETTE.or
 // ---------------------------------------------------------------------------------------------
 // Character
 // ---------------------------------------------------------------------------------------------
-export function Character({ driver, look, children }: { driver: CharDriver; look: CharacterLook; children?: ReactNode }) {
+function ProceduralCharacter({ driver, look, children }: { driver: CharDriver; look: CharacterLook; children?: ReactNode }) {
   const root = useRef<THREE.Group>(null!)
   const body = useRef<THREE.Group>(null!)
   const spine = useRef<THREE.Group>(null!)
@@ -422,5 +423,142 @@ export function Character({ driver, look, children }: { driver: CharDriver; look
       </group>
       {children}
     </group>
+  )
+}
+
+
+type PlayerMeshState = {
+  mesh: THREE.Mesh
+  source: Float32Array
+  position: THREE.BufferAttribute
+}
+
+function clonePlayerScene(scene: THREE.Group): { model: THREE.Group; meshes: PlayerMeshState[] } {
+  const model = scene.clone(true)
+  const meshes: PlayerMeshState[] = []
+  model.traverse(object => {
+    if (!(object instanceof THREE.Mesh)) return
+    const mesh = object as THREE.Mesh
+    mesh.geometry = mesh.geometry.clone()
+    const position = mesh.geometry.getAttribute('position') as THREE.BufferAttribute
+    meshes.push({ mesh, source: Float32Array.from(position.array as ArrayLike<number>), position })
+    mesh.castShadow = true
+    mesh.receiveShadow = true
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+    mesh.material = materials.map(material => {
+      const copy = material.clone()
+      const standard = copy as THREE.MeshStandardMaterial
+      if (standard.map) standard.map.colorSpace = THREE.SRGBColorSpace
+      if (typeof standard.roughness === 'number') standard.roughness = Math.max(0.68, standard.roughness)
+      if (typeof standard.metalness === 'number') standard.metalness = Math.min(0.12, standard.metalness)
+      return copy
+    })
+    if (Array.isArray(mesh.material) && mesh.material.length === 1) mesh.material = mesh.material[0]
+  })
+  return { model, meshes }
+}
+
+function ImportedWesselProps({ driver }: { driver: CharDriver }) {
+  const refs = useRef<Record<string, THREE.Object3D | null>>({})
+  const reg = (id: string) => (object: THREE.Object3D | null) => { refs.current[id] = object }
+  useFrame(() => {
+    for (const [id, object] of Object.entries(refs.current)) if (object) object.visible = driver.prop === id
+  })
+  return (
+    <group position={[0, 0.85, 0.28]}>
+      <group ref={reg('cup')} position={[-0.12, -0.05, 0.08]}>
+        <P color={PALETTE.white} position={[0, 0.02, 0]}><cylinderGeometry args={[0.045, 0.038, 0.1, 12]} /></P>
+        <P color={PALETTE.coral} outline={false} position={[0, 0.045, 0]}><cylinderGeometry args={[0.046, 0.046, 0.02, 12]} /></P>
+      </group>
+      <group ref={reg('phone')} position={[0.1, -0.04, 0.08]} rotation={[-0.35, 0, 0]}>
+        <P color="#2c2f36" position={[0, 0, 0]}><boxGeometry args={[0.07, 0.13, 0.012]} /></P>
+        <mesh position={[0, 0, 0.008]} material={ink('#9fd0ff', { emissive: '#3a6aa8' })}><planeGeometry args={[0.056, 0.108]} /></mesh>
+      </group>
+      <group ref={reg('laptop')} position={[0, -0.12, 0.06]}>
+        <P color="#c9ccd2" outline={false}><boxGeometry args={[0.3, 0.018, 0.2]} /></P>
+        <P color="#c9ccd2" outline={false} position={[0, 0.1, -0.09]} rotation={[-0.35, 0, 0]}><boxGeometry args={[0.3, 0.2, 0.014]} /></P>
+      </group>
+      <group ref={reg('chips')} position={[0.12, -0.08, 0.05]}>
+        <P color={PALETTE.orange} position={[0, 0.04, 0]}><boxGeometry args={[0.12, 0.16, 0.05]} /></P>
+      </group>
+      <group ref={reg('towel')} position={[0, 0.02, 0]}>
+        <P color="#ffffff" scale={[1.6, 0.35, 1]}><torusGeometry args={[0.14, 0.045, 6, 14]} /></P>
+      </group>
+      <group ref={reg('spatula')} position={[-0.14, -0.04, 0.06]}>
+        <P color={PALETTE.woodDark} outline={false} position={[0, 0.08, 0]}><boxGeometry args={[0.02, 0.22, 0.02]} /></P>
+      </group>
+      <group ref={reg('guitar')} position={[0.03, -0.04, 0.05]} rotation={[0.1, 0, 1.15]}>
+        <P color={PALETTE.wood} scale={[1, 1, 0.35]} position={[0, -0.08, 0]}><sphereGeometry args={[0.17, 16, 12]} /></P>
+        <P color={PALETTE.woodDark} position={[0, 0.36, 0]}><boxGeometry args={[0.05, 0.5, 0.03]} /></P>
+      </group>
+      <group ref={reg('bass')} position={[0.03, -0.04, 0.05]} rotation={[0.1, 0, 1.2]}>
+        <P color={PALETTE.coral} scale={[1, 1.15, 0.3]} position={[0, -0.05, 0]}><sphereGeometry args={[0.16, 16, 12]} /></P>
+        <P color={PALETTE.woodDark} position={[0, 0.4, 0]}><boxGeometry args={[0.045, 0.72, 0.03]} /></P>
+      </group>
+    </group>
+  )
+}
+
+function ImportedWesselCharacter({ driver, children }: { driver: CharDriver; children?: ReactNode }) {
+  const { scene } = useGLTF(PLAYER_MODEL_URL) as unknown as { scene: THREE.Group }
+  const root = useRef<THREE.Group>(null!)
+  const poseRoot = useRef<THREE.Group>(null!)
+  const current = useRef<J>({ ...ZERO })
+  const imported = useMemo(() => clonePlayerScene(scene), [scene])
+
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.05)
+    root.current.visible = driver.visible
+    if (!driver.visible) return
+    root.current.position.set(driver.x, driver.y, driver.z)
+    const ry = root.current.rotation.y
+    let diff = driver.yaw - ry
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+    root.current.rotation.y = ry + diff * Math.min(1, dt * 10)
+
+    const target = poseTargets(driver.pose, driver.poseT, driver.walkPhase)
+    const pose = current.current
+    const smoothing = 1 - Math.exp(-dt * (driver.pose === 'walk' ? 18 : 9))
+    for (const key of Object.keys(target) as (keyof J)[]) pose[key] += (target[key] - pose[key]) * smoothing
+
+    // Keep the same driver root and floor contact while giving the unrigged mesh the
+    // equivalent of the procedural body's broad pitch/spine motion.
+    poseRoot.current.position.y = PLAYER_MODEL_ASSET.groundOffset + Math.max(-0.14, Math.min(0.12, pose.rootY * 0.32))
+    poseRoot.current.rotation.set(pose.pitch * 0.9 + pose.spine * 0.45, 0, pose.spineRoll * 0.35)
+    poseRoot.current.scale.y = 1 - Math.min(0.08, Math.max(0, -pose.rootY) * 0.08)
+
+    const modelPose: PlayerModelPose = {
+      sLx: pose.sLx, sLz: pose.sLz, sRx: pose.sRx, sRz: pose.sRz,
+      eL: pose.eL, eR: pose.eR, hLx: pose.hLx, hRx: pose.hRx, walkPhase: driver.walkPhase,
+    }
+    for (const state of imported.meshes) {
+      deformPlayerModelVertices(state.source, state.position.array as Float32Array, modelPose)
+      state.position.needsUpdate = true
+      state.mesh.geometry.computeVertexNormals()
+    }
+  })
+
+  return (
+    <group ref={root} scale={1}>
+      <group ref={poseRoot}>
+        <group rotation={[0, PLAYER_MODEL_ASSET.rotationY, 0]} scale={PLAYER_MODEL_ASSET.scale}>
+          <primitive object={imported.model} />
+        </group>
+        <ImportedWesselProps driver={driver} />
+      </group>
+      {children}
+    </group>
+  )
+}
+
+useGLTF.preload(PLAYER_MODEL_URL)
+
+/** Wessel uses the supplied GLB; the girlfriend keeps the established procedural look. */
+export function Character({ driver, look, children }: { driver: CharDriver; look: CharacterLook; children?: ReactNode }) {
+  if (!look.beard) return <ProceduralCharacter driver={driver} look={look}>{children}</ProceduralCharacter>
+  return (
+    <Suspense fallback={<ProceduralCharacter driver={driver} look={look}>{children}</ProceduralCharacter>}>
+      <ImportedWesselCharacter driver={driver}>{children}</ImportedWesselCharacter>
+    </Suspense>
   )
 }

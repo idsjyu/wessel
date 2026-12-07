@@ -5,3 +5,5 @@ shots/
 # Assets restored from assets.lock.json
 /assets/share/favicon.png
 /assets/share/og.png
+# Assets restored from assets.lock.json
+/assets/models/t_pose_character_v3_slim_neck_round_head.glb

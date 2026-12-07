@@ -79,7 +79,11 @@ src/world/
   Furniture.tsx            renderers; gradually becomes thin entity composition
 ```
 
-The first migrated asset is the refrigerator. Its mesh details are local to `FridgeAsset`; its placement remains owned by the layout/entity definition. Later furniture will follow the same pattern.
+The first migrated asset is the refrigerator. Its mesh details are local to `FridgeAsset`; its placement remains owned by the layout/entity definition. The supplied Wessel GLB is the first character asset fixture: its bytes are registered in managed storage and selected through `assets/playerModel.ts`, while the mutable driver root remains owned by the actor runtime. Later furniture and characters will follow the same separation.
+
+### Player asset animation fallback
+
+The supplied `t_pose_character_v3_slim_neck_round_head.glb` is a single unrigged mesh with no animation clips. The renderer therefore keeps the existing `CharDriver` and `PoseId` contract, clones the mesh geometry, and applies a conservative deterministic vertex deformation to the authored arm bands. The default shoulder target relaxes the arms below horizontal, while the existing shoulder and elbow targets still raise and bend them for walk, shower, cheer, cooking, and other actions. Root translation, yaw smoothing, floor offset, shadow flags, and props stay outside that deformation layer so gameplay code does not depend on the model topology.
 
 ## Required outcomes
 
@@ -89,4 +93,6 @@ The first migrated asset is the refrigerator. Its mesh details are local to `Fri
 - Stable entity metadata can link a furniture entity to an asset and room.
 - World validation catches invalid room references and non-finite anchors.
 - Refrigerator geometry is reusable and no longer owns apartment placement.
+- The supplied player GLB is loaded from a registered stable asset path, never left in T-pose, and remains compatible with the existing driver and interaction logic.
+- DOM labels and bubbles use a stable portal and visibility-only updates so Html overlays do not rebuild secondary roots during scene transitions.
 - Typecheck, tests, production build, and release workflow pass.
