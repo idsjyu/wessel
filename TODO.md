@@ -12,13 +12,14 @@
 
 ## Phase 2 — player asset fixture
 
-- [x] Register the supplied Wessel GLB in managed Three.js storage with a stable asset path.
+- [x] Register the supplied Wessel rig and Idle/Walk FBX clips in managed Three.js storage with stable asset paths.
 - [x] Keep the existing mutable driver root, yaw smoothing, camera, movement, interaction, collision placement, and shadow contract.
 - [x] Replace Wessel's procedural render with the imported model while keeping the girlfriend procedural fixture unchanged.
-- [x] Add a deterministic relaxed-pose deformation fallback because the supplied GLB has no skeleton or animation clips.
-- [x] Map the existing shoulder, elbow, walk, and body-motion targets into the imported model path and preserve prop visibility.
+- [x] Clone the rig with SkeletonUtils and drive it with an individual AnimationMixer.
+- [x] Connect the supplied Idle and StandardWalk clips while keeping the existing pose and driver contracts available for future clips.
+- [x] Remove destructive vertex deformation and per-frame normal recomputation from the imported model path.
 - [x] Stabilize Drei DOM overlays with a shared portal and visibility toggles so screen transitions do not unmount secondary roots during render.
-- [x] Add focused asset registration and non-T-pose deformation tests; verify preview, typecheck, tests, and production build.
+- [x] Add focused asset registration and animation-selection tests; verify preview, typecheck, tests, and production build.
 
 ## Later migration phases
 

@@ -12,10 +12,31 @@
   },
   "bundles": {},
   "assets": {
+    "assets/models/Idle.fbx": {
+      "path": "/manus-storage/public/game/sha256/4ad3748aa8aa45d964291bc451c49af98aa6d49da34cd54b0914ef868d4474e2.fbx",
+      "sha256": "sha256:4ad3748aa8aa45d964291bc451c49af98aa6d49da34cd54b0914ef868d4474e2",
+      "size": 13651088,
+      "assetType": "model",
+      "groupId": "models"
+    },
+    "assets/models/StandardWalk.fbx": {
+      "path": "/manus-storage/public/game/sha256/cb90b82921e4aab9a8166a8b186e47c9c2186e3ec0ce4eb27d8b63e71cb49096.fbx",
+      "sha256": "sha256:cb90b82921e4aab9a8166a8b186e47c9c2186e3ec0ce4eb27d8b63e71cb49096",
+      "size": 13326256,
+      "assetType": "model",
+      "groupId": "models"
+    },
     "assets/models/t_pose_character_v3_slim_neck_round_head.glb": {
       "path": "/manus-storage/public/game/sha256/7a045b8b7583fb960a709bff2e2209f797f5a6dc6cafce90db926164aef000cf.glb",
       "sha256": "sha256:7a045b8b7583fb960a709bff2e2209f797f5a6dc6cafce90db926164aef000cf",
       "size": 2262320,
+      "assetType": "model",
+      "groupId": "models"
+    },
+    "assets/models/wessel_t-pose.fbx": {
+      "path": "/manus-storage/public/game/sha256/cf21a8761dea30a257e8af07d3bfc317abe74215aa5c1089543fa1dc7ab744e7.fbx",
+      "sha256": "sha256:cf21a8761dea30a257e8af07d3bfc317abe74215aa5c1089543fa1dc7ab744e7",
+      "size": 13236672,
       "assetType": "model",
       "groupId": "models"
     },

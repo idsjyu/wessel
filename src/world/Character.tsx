@@ -1,15 +1,15 @@
 /**
- * Procedural, jointed picture-book character used for Wessel and his girlfriend.
- * Everything is built from primitives with crayon materials and ink outlines. The character is
- * driven by a mutable `CharDriver` (position, yaw, pose, look) that the behaviour controller
- * updates; this component only reads it every frame and animates joints toward pose targets.
+ * Character renderers used by the Wessel world. The girlfriend remains a procedural,
+ * jointed picture-book character, while Wessel uses the registered skinned FBX rig and
+ * animation clips. Both are driven by the same mutable `CharDriver` contract.
  */
-import { Outlines, useGLTF } from '@react-three/drei'
+import { Outlines, useFBX } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { Suspense, useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { INK, PALETTE, ink, inkUnique } from './materials'
-import { deformPlayerModelVertices, PLAYER_MODEL_ASSET, PLAYER_MODEL_URL, type PlayerModelPose } from './assets/playerModel'
+import { PLAYER_ANIMATION_ASSETS, PLAYER_IDLE_URL, PLAYER_MODEL_ASSET, PLAYER_MODEL_URL, PLAYER_WALK_URL, playerAnimationForPose } from './assets/playerModel'
 
 export type PoseId =
   | 'stand' | 'walk' | 'sit' | 'sitType' | 'sitEat' | 'sitGame' | 'lounge' | 'sofaCall' | 'sleep'
@@ -427,25 +427,14 @@ function ProceduralCharacter({ driver, look, children }: { driver: CharDriver; l
 }
 
 
-type PlayerMeshState = {
-  mesh: THREE.Mesh
-  source: Float32Array
-  position: THREE.BufferAttribute
-}
-
-function clonePlayerScene(scene: THREE.Group): { model: THREE.Group; meshes: PlayerMeshState[] } {
-  const model = scene.clone(true)
-  const meshes: PlayerMeshState[] = []
+function preparePlayerScene(scene: THREE.Group): THREE.Object3D {
+  const model = cloneSkeleton(scene)
   model.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return
-    const mesh = object as THREE.Mesh
-    mesh.geometry = mesh.geometry.clone()
-    const position = mesh.geometry.getAttribute('position') as THREE.BufferAttribute
-    meshes.push({ mesh, source: Float32Array.from(position.array as ArrayLike<number>), position })
-    mesh.castShadow = true
-    mesh.receiveShadow = true
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-    mesh.material = materials.map(material => {
+    object.castShadow = true
+    object.receiveShadow = true
+    const materials = Array.isArray(object.material) ? object.material : [object.material]
+    object.material = materials.map(material => {
       const copy = material.clone()
       const standard = copy as THREE.MeshStandardMaterial
       if (standard.map) standard.map.colorSpace = THREE.SRGBColorSpace
@@ -453,9 +442,9 @@ function clonePlayerScene(scene: THREE.Group): { model: THREE.Group; meshes: Pla
       if (typeof standard.metalness === 'number') standard.metalness = Math.min(0.12, standard.metalness)
       return copy
     })
-    if (Array.isArray(mesh.material) && mesh.material.length === 1) mesh.material = mesh.material[0]
+    if (Array.isArray(object.material) && object.material.length === 1) object.material = object.material[0]
   })
-  return { model, meshes }
+  return model
 }
 
 function ImportedWesselProps({ driver }: { driver: CharDriver }) {
@@ -500,58 +489,56 @@ function ImportedWesselProps({ driver }: { driver: CharDriver }) {
 }
 
 function ImportedWesselCharacter({ driver, children }: { driver: CharDriver; children?: ReactNode }) {
-  const { scene } = useGLTF(PLAYER_MODEL_URL) as unknown as { scene: THREE.Group }
+  const source = useFBX(PLAYER_MODEL_URL)
+  const idleSource = useFBX(PLAYER_IDLE_URL)
+  const walkSource = useFBX(PLAYER_WALK_URL)
   const root = useRef<THREE.Group>(null!)
-  const poseRoot = useRef<THREE.Group>(null!)
-  const current = useRef<J>({ ...ZERO })
-  const imported = useMemo(() => clonePlayerScene(scene), [scene])
+  const mixer = useRef<THREE.AnimationMixer | null>(null)
+  const activeAnimation = useRef<'idle' | 'walk' | null>(null)
+  const imported = useMemo(() => preparePlayerScene(source), [source])
+  const animations = useMemo(() => ({
+    idle: idleSource.animations.find(clip => clip.name === PLAYER_ANIMATION_ASSETS.idle.clip) ?? idleSource.animations[0],
+    walk: walkSource.animations.find(clip => clip.name === PLAYER_ANIMATION_ASSETS.walk.clip) ?? walkSource.animations[0],
+  }), [idleSource.animations, walkSource.animations])
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05)
     root.current.visible = driver.visible
-    if (!driver.visible) return
+    if (!driver.visible) { mixer.current?.stopAllAction(); return }
     root.current.position.set(driver.x, driver.y, driver.z)
     const ry = root.current.rotation.y
     let diff = driver.yaw - ry
     diff = Math.atan2(Math.sin(diff), Math.cos(diff))
     root.current.rotation.y = ry + diff * Math.min(1, dt * 10)
 
-    const target = poseTargets(driver.pose, driver.poseT, driver.walkPhase)
-    const pose = current.current
-    const smoothing = 1 - Math.exp(-dt * (driver.pose === 'walk' ? 18 : 9))
-    for (const key of Object.keys(target) as (keyof J)[]) pose[key] += (target[key] - pose[key]) * smoothing
-
-    // Keep the same driver root and floor contact while giving the unrigged mesh the
-    // equivalent of the procedural body's broad pitch/spine motion.
-    poseRoot.current.position.y = PLAYER_MODEL_ASSET.groundOffset + Math.max(-0.14, Math.min(0.12, pose.rootY * 0.32))
-    poseRoot.current.rotation.set(pose.pitch * 0.9 + pose.spine * 0.45, 0, pose.spineRoll * 0.35)
-    poseRoot.current.scale.y = 1 - Math.min(0.08, Math.max(0, -pose.rootY) * 0.08)
-
-    const modelPose: PlayerModelPose = {
-      sLx: pose.sLx, sLz: pose.sLz, sRx: pose.sRx, sRz: pose.sRz,
-      eL: pose.eL, eR: pose.eR, hLx: pose.hLx, hRx: pose.hRx, walkPhase: driver.walkPhase,
+    const animation = playerAnimationForPose(driver.pose)
+    if (!mixer.current) mixer.current = new THREE.AnimationMixer(imported)
+    if (activeAnimation.current !== animation) {
+      const clip = animations[animation]
+      if (clip) {
+        const next = mixer.current.clipAction(clip)
+        next.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(0.18).play()
+        if (activeAnimation.current) mixer.current.existingAction(animations[activeAnimation.current])?.fadeOut(0.18)
+        activeAnimation.current = animation
+      }
     }
-    for (const state of imported.meshes) {
-      deformPlayerModelVertices(state.source, state.position.array as Float32Array, modelPose)
-      state.position.needsUpdate = true
-      state.mesh.geometry.computeVertexNormals()
-    }
+    mixer.current.update(dt)
   })
 
   return (
     <group ref={root} scale={1}>
-      <group ref={poseRoot}>
-        <group rotation={[0, PLAYER_MODEL_ASSET.rotationY, 0]} scale={PLAYER_MODEL_ASSET.scale}>
-          <primitive object={imported.model} />
-        </group>
-        <ImportedWesselProps driver={driver} />
+      <group rotation={[0, PLAYER_MODEL_ASSET.rotationY, 0]} scale={PLAYER_MODEL_ASSET.scale}>
+        <primitive object={imported} />
       </group>
+      <ImportedWesselProps driver={driver} />
       {children}
     </group>
   )
 }
 
-useGLTF.preload(PLAYER_MODEL_URL)
+useFBX.preload(PLAYER_MODEL_URL)
+useFBX.preload(PLAYER_IDLE_URL)
+useFBX.preload(PLAYER_WALK_URL)
 
 /** Wessel uses the supplied GLB; the girlfriend keeps the established procedural look. */
 export function Character({ driver, look, children }: { driver: CharDriver; look: CharacterLook; children?: ReactNode }) {

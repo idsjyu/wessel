@@ -81,9 +81,11 @@ src/world/
 
 The first migrated asset is the refrigerator. Its mesh details are local to `FridgeAsset`; its placement remains owned by the layout/entity definition. The supplied Wessel GLB is the first character asset fixture: its bytes are registered in managed storage and selected through `assets/playerModel.ts`, while the mutable driver root remains owned by the actor runtime. Later furniture and characters will follow the same separation.
 
-### Player asset animation fallback
+### Player asset animation
 
-The supplied `t_pose_character_v3_slim_neck_round_head.glb` is a single unrigged mesh with no animation clips. The renderer therefore keeps the existing `CharDriver` and `PoseId` contract, clones the mesh geometry, and applies a conservative deterministic vertex deformation to the authored arm bands. The default shoulder target relaxes the arms below horizontal, while the existing shoulder and elbow targets still raise and bend them for walk, shower, cheer, cooking, and other actions. Root translation, yaw smoothing, floor offset, shadow flags, and props stay outside that deformation layer so gameplay code does not depend on the model topology.
+The supplied `wessel_t-pose.fbx` is a skinned Mixamo-style humanoid with 65 bones. `Idle.fbx` and `StandardWalk.fbx` contain matching animation clips. The renderer loads the three registered assets with `useFBX`, clones the rig with `SkeletonUtils.clone`, and gives each character instance its own `AnimationMixer`. The existing `CharDriver`, root translation, yaw smoothing, floor contact, shadow flags, and prop visibility stay outside the animation layer.
+
+The current clip policy uses `StandardWalk` while the driver pose is `walk` and `Idle` for every other pose. This keeps unsupported actions visually stable instead of applying topology-dependent vertex edits. New clips can be added by registering another matching FBX and extending `PLAYER_ANIMATION_ASSETS` plus `playerAnimationForPose`.
 
 ## Required outcomes
 
