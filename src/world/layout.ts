@@ -84,7 +84,29 @@ export const WALLS: WallDef[] = [
 // ---------------------------------------------------------------------------------------------
 // Navigation graph (hand-placed nodes in open floor + door nodes).
 // ---------------------------------------------------------------------------------------------
+import { PLAYER_COLLISION_RADIUS } from './assets/playerModel'
+
 export interface NavNode { id: string; x: number; z: number }
+
+/** Static walk blockers are kept separate from furniture rendering and expanded by the player envelope. */
+export const NAVIGATION_BLOCKERS: Rect[] = [
+  [2.75, 4.35, 4.25, 5.65], // dining table and chairs
+  [5.95, 4.25, 7.0, 6.55], // sofa body
+  [5.0, 9.45, 7.0, 11.25], // bed
+]
+
+function segmentHasClearance(from: [number, number], to: [number, number]): boolean {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1])
+  const samples = Math.max(2, Math.ceil(length / 0.12))
+  for (let i = 1; i < samples; i++) {
+    const t = i / samples
+    const x = from[0] + (to[0] - from[0]) * t
+    const z = from[1] + (to[1] - from[1]) * t
+    if (NAVIGATION_BLOCKERS.some(([x0, z0, x1, z1]) => x >= x0 - PLAYER_COLLISION_RADIUS && x <= x1 + PLAYER_COLLISION_RADIUS && z >= z0 - PLAYER_COLLISION_RADIUS && z <= z1 + PLAYER_COLLISION_RADIUS)) return false
+  }
+  return true
+}
+
 export const NAV_NODES: NavNode[] = [
   { id: 'LG', x: 1.1, z: 2.3 }, { id: 'LGd', x: 2.2, z: 2.75 },
   { id: 'OF1', x: 3.2, z: 2.45 }, { id: 'OF2', x: 4.75, z: 2.6 }, { id: 'OF3', x: 6.0, z: 2.55 }, { id: 'OP', x: 4.9, z: 3.35 },
@@ -143,7 +165,7 @@ export function findPath(from: [number, number], to: [number, number]): [number,
   const fromRoom = roomAt(from[0], from[1])
   const toRoom = roomAt(to[0], to[1])
   // Same room and close: walk straight.
-  if (fromRoom && toRoom && sameSpace(fromRoom, toRoom) && Math.hypot(from[0] - to[0], from[1] - to[1]) < 1.6) return [to]
+  if (fromRoom && toRoom && sameSpace(fromRoom, toRoom) && Math.hypot(from[0] - to[0], from[1] - to[1]) < 1.6 && segmentHasClearance(from, to)) return [to]
   const start = nearestNode(from[0], from[1])
   const goal = nearestNode(to[0], to[1])
   const dist = new Map<string, number>([[start.id, 0]])

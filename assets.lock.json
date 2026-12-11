@@ -8,6 +8,10 @@
     "share": {
       "name": "Share",
       "order": 10
+    },
+    "textures": {
+      "name": "Textures",
+      "order": 30
     }
   },
   "bundles": {},
@@ -23,6 +27,27 @@
       "path": "/manus-storage/public/game/sha256/cb90b82921e4aab9a8166a8b186e47c9c2186e3ec0ce4eb27d8b63e71cb49096.fbx",
       "sha256": "sha256:cb90b82921e4aab9a8166a8b186e47c9c2186e3ec0ce4eb27d8b63e71cb49096",
       "size": 13326256,
+      "assetType": "model",
+      "groupId": "models"
+    },
+    "assets/models/rodin_wessel_pbr.glb": {
+      "path": "/manus-storage/public/game/sha256/81ef0da5150c1060bc04011fe86992db48abe220963dc66920403b811e9f077c.glb",
+      "sha256": "sha256:81ef0da5150c1060bc04011fe86992db48abe220963dc66920403b811e9f077c",
+      "size": 19058604,
+      "assetType": "model",
+      "groupId": "models"
+    },
+    "assets/models/rodin_wessel_pbr_optimized.glb": {
+      "path": "/manus-storage/public/game/sha256/19af8e2a3a30a499db6564c5bf54cf59d554636fe4c3d82c9d7d5e25695b6b67.glb",
+      "sha256": "sha256:19af8e2a3a30a499db6564c5bf54cf59d554636fe4c3d82c9d7d5e25695b6b67",
+      "size": 13644436,
+      "assetType": "model",
+      "groupId": "models"
+    },
+    "assets/models/rodin_wessel_pbr_preview.glb": {
+      "path": "/manus-storage/public/game/sha256/ec28f8b77ea8bc8a32a1618e81fca6559f28daf0f5e6049cdc6a4a7601d36908.glb",
+      "sha256": "sha256:ec28f8b77ea8bc8a32a1618e81fca6559f28daf0f5e6049cdc6a4a7601d36908",
+      "size": 11322912,
       "assetType": "model",
       "groupId": "models"
     },
@@ -53,6 +78,27 @@
       "size": 1471186,
       "assetType": "image",
       "groupId": "share"
+    },
+    "assets/textures/rodin_wessel_diffuse.png": {
+      "path": "/manus-storage/public/game/sha256/0a12225b4450da5c22ef864990c12e156d24b7b6f5a5af7d62741e1e141e81d4.png",
+      "sha256": "sha256:0a12225b4450da5c22ef864990c12e156d24b7b6f5a5af7d62741e1e141e81d4",
+      "size": 484222,
+      "assetType": "image",
+      "groupId": "textures"
+    },
+    "assets/textures/rodin_wessel_metalrough.png": {
+      "path": "/manus-storage/public/game/sha256/4da14dc32727b94c0228fd1963bc56ee3f4250d440d35eb2ad47d33145c5c1be.png",
+      "sha256": "sha256:4da14dc32727b94c0228fd1963bc56ee3f4250d440d35eb2ad47d33145c5c1be",
+      "size": 215966,
+      "assetType": "image",
+      "groupId": "textures"
+    },
+    "assets/textures/rodin_wessel_normal.png": {
+      "path": "/manus-storage/public/game/sha256/a12b85378e500369986bfe8d1d572829ba50ebdc9c68ec0159590b95c085aa9e.png",
+      "sha256": "sha256:a12b85378e500369986bfe8d1d572829ba50ebdc9c68ec0159590b95c085aa9e",
+      "size": 246724,
+      "assetType": "image",
+      "groupId": "textures"
     }
   }
 }

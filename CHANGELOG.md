@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.15 - 2026-12-11
+
+- Correct Wessel root motion, foot placement, PBR material loading, walk timing, and furniture clearance
+
 ## v0.1.14 - 2026-12-09
 
 - Replace vertex deformation with rigged FBX Idle and Walk animation

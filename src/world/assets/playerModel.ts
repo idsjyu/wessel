@@ -1,9 +1,24 @@
 import type { Vec3 } from '../geometry'
 
 /** Stable Storage addresses created by the managed Three.js asset sync. */
-export const PLAYER_MODEL_URL = '/manus-storage/public/game/sha256/cf21a8761dea30a257e8af07d3bfc317abe74215aa5c1089543fa1dc7ab744e7.fbx'
-export const PLAYER_IDLE_URL = '/manus-storage/public/game/sha256/4ad3748aa8aa45d964291bc451c49af98aa6d49da34cd54b0914ef868d4474e2.fbx'
-export const PLAYER_WALK_URL = '/manus-storage/public/game/sha256/cb90b82921e4aab9a8166a8b186e47c9c2186e3ec0ce4eb27d8b63e71cb49096.fbx'
+export const PLAYER_MODEL_URL = '/assets/models/wessel_t-pose.fbx'
+export const PLAYER_IDLE_URL = '/assets/models/Idle.fbx'
+export const PLAYER_WALK_URL = '/assets/models/StandardWalk.fbx'
+export const PLAYER_TEXTURE_URLS = {
+  diffuse: '/assets/textures/rodin_wessel_diffuse.png',
+  normal: '/assets/textures/rodin_wessel_normal.png',
+  metalRough: '/assets/textures/rodin_wessel_metalrough.png',
+} as const
+
+/** World-space collision envelope used by navigation and interaction spacing. */
+export const PLAYER_COLLISION_RADIUS = 0.32
+export const PLAYER_COLLISION_HEIGHT = 1.1
+/** The authored walk cycle travels about 1.29 m per 1.166 s before root-motion removal. */
+export const PLAYER_WALK_CYCLE_DISTANCE = 1.29
+
+export function isPlayerRootMotionTrack(trackName: string): boolean {
+  return trackName === 'mixamorigHips.position'
+}
 
 /**
  * The uploaded FBX is a Mixamo-style Y-up humanoid. Its geometry is authored in
@@ -18,6 +33,8 @@ export const PLAYER_MODEL_ASSET = {
   rotationY: 0,
   scale: 1.1 / 146.3163037420495,
   groundOffset: 0,
+  footOffset: 0,
+  collisionRadius: PLAYER_COLLISION_RADIUS,
 } as const
 
 export const PLAYER_ANIMATION_ASSETS = {

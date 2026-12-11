@@ -45,7 +45,9 @@ A player interaction targets a meaningful object (`fridge`) and action (`meal`);
 
 ### Animation
 
-No animation behavior changes in this phase. Future jobs will resolve sockets first, then run existing movement and animation steps.
+The rigged FBX supplies the skeleton and motion clips. The Rodin PBR upload supplies matching diffuse, normal, and metallic-roughness maps extracted into small runtime texture assets. Hips translation tracks are removed from Idle and Walk, so CharDriver remains the only source of world travel. Walk playback is calibrated against the authored cycle distance.
+
+The player uses a shared 0.32 m collision radius and a 1.1 m collision height. Short navigation routes test that envelope against furniture blockers while interaction targets remain owned by semantic approach and spot coordinates.
 
 ### Typography system
 
@@ -95,6 +97,7 @@ The current clip policy uses `StandardWalk` while the driver pose is `walk` and 
 - Stable entity metadata can link a furniture entity to an asset and room.
 - World validation catches invalid room references and non-finite anchors.
 - Refrigerator geometry is reusable and no longer owns apartment placement.
-- The supplied player GLB is loaded from a registered stable asset path, never left in T-pose, and remains compatible with the existing driver and interaction logic.
+- The supplied rigged player assets load from registered stable paths, use the Rodin PBR material source, never leave Wessel in T-pose, and remain compatible with the existing driver and interaction logic.
+- Imported root motion is stripped, feet remain grounded by explicit model calibration, walk timing matches the world travel speed, and short routes respect the shared furniture-clearance envelope.
 - DOM labels and bubbles use a stable portal and visibility-only updates so Html overlays do not rebuild secondary roots during scene transitions.
 - Typecheck, tests, production build, and release workflow pass.

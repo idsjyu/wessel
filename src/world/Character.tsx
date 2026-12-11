@@ -4,12 +4,12 @@
  * animation clips. Both are driven by the same mutable `CharDriver` contract.
  */
 import { Outlines, useFBX } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useLoader } from '@react-three/fiber'
 import { Suspense, useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { INK, PALETTE, ink, inkUnique } from './materials'
-import { PLAYER_ANIMATION_ASSETS, PLAYER_IDLE_URL, PLAYER_MODEL_ASSET, PLAYER_MODEL_URL, PLAYER_WALK_URL, playerAnimationForPose } from './assets/playerModel'
+import { isPlayerRootMotionTrack, PLAYER_ANIMATION_ASSETS, PLAYER_IDLE_URL, PLAYER_MODEL_ASSET, PLAYER_MODEL_URL, PLAYER_TEXTURE_URLS, PLAYER_WALK_CYCLE_DISTANCE, PLAYER_WALK_URL, playerAnimationForPose } from './assets/playerModel'
 
 export type PoseId =
   | 'stand' | 'walk' | 'sit' | 'sitType' | 'sitEat' | 'sitGame' | 'lounge' | 'sofaCall' | 'sleep'
@@ -427,12 +427,22 @@ function ProceduralCharacter({ driver, look, children }: { driver: CharDriver; l
 }
 
 
-function preparePlayerScene(scene: THREE.Group): THREE.Object3D {
+function preparePlayerScene(scene: THREE.Group, materialTemplate?: THREE.Material): THREE.Object3D {
   const model = cloneSkeleton(scene)
   model.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return
     object.castShadow = true
     object.receiveShadow = true
+    if (materialTemplate) {
+      const textured = materialTemplate.clone()
+      if (textured instanceof THREE.MeshStandardMaterial) {
+        if (textured.map) textured.map.colorSpace = THREE.SRGBColorSpace
+        textured.roughness = Math.max(0.68, textured.roughness)
+        textured.metalness = Math.min(0.12, textured.metalness)
+      }
+      object.material = textured
+      return
+    }
     const materials = Array.isArray(object.material) ? object.material : [object.material]
     object.material = materials.map(material => {
       const copy = material.clone()
@@ -445,6 +455,14 @@ function preparePlayerScene(scene: THREE.Group): THREE.Object3D {
     if (Array.isArray(object.material) && object.material.length === 1) object.material = object.material[0]
   })
   return model
+}
+
+/** Keep world travel in CharDriver; the FBX hips track otherwise moves the model a second time. */
+function makeInPlaceClip(source: THREE.AnimationClip | undefined): THREE.AnimationClip | undefined {
+  if (!source) return undefined
+  const clip = source.clone()
+  clip.tracks = clip.tracks.filter(track => !isPlayerRootMotionTrack(track.name))
+  return clip
 }
 
 function ImportedWesselProps({ driver }: { driver: CharDriver }) {
@@ -492,13 +510,20 @@ function ImportedWesselCharacter({ driver, children }: { driver: CharDriver; chi
   const source = useFBX(PLAYER_MODEL_URL)
   const idleSource = useFBX(PLAYER_IDLE_URL)
   const walkSource = useFBX(PLAYER_WALK_URL)
+  const [diffuse, normal, metalRough] = useLoader(THREE.TextureLoader, [PLAYER_TEXTURE_URLS.diffuse, PLAYER_TEXTURE_URLS.normal, PLAYER_TEXTURE_URLS.metalRough])
   const root = useRef<THREE.Group>(null!)
   const mixer = useRef<THREE.AnimationMixer | null>(null)
   const activeAnimation = useRef<'idle' | 'walk' | null>(null)
-  const imported = useMemo(() => preparePlayerScene(source), [source])
+  const materialTemplate = useMemo(() => {
+    diffuse.colorSpace = THREE.SRGBColorSpace
+    normal.colorSpace = THREE.NoColorSpace
+    metalRough.colorSpace = THREE.NoColorSpace
+    return new THREE.MeshStandardMaterial({ map: diffuse, normalMap: normal, roughnessMap: metalRough, metalnessMap: metalRough, roughness: 0.78, metalness: 0.08 })
+  }, [diffuse, normal, metalRough])
+  const imported = useMemo(() => preparePlayerScene(source, materialTemplate), [source, materialTemplate])
   const animations = useMemo(() => ({
-    idle: idleSource.animations.find(clip => clip.name === PLAYER_ANIMATION_ASSETS.idle.clip) ?? idleSource.animations[0],
-    walk: walkSource.animations.find(clip => clip.name === PLAYER_ANIMATION_ASSETS.walk.clip) ?? walkSource.animations[0],
+    idle: makeInPlaceClip(idleSource.animations.find(clip => clip.name === PLAYER_ANIMATION_ASSETS.idle.clip) ?? idleSource.animations[0]),
+    walk: makeInPlaceClip(walkSource.animations.find(clip => clip.name === PLAYER_ANIMATION_ASSETS.walk.clip) ?? walkSource.animations[0]),
   }), [idleSource.animations, walkSource.animations])
 
   useFrame((_, rawDt) => {
@@ -517,8 +542,11 @@ function ImportedWesselCharacter({ driver, children }: { driver: CharDriver; chi
       const clip = animations[animation]
       if (clip) {
         const next = mixer.current.clipAction(clip)
-        next.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(0.18).play()
-        if (activeAnimation.current) mixer.current.existingAction(animations[activeAnimation.current])?.fadeOut(0.18)
+        next.reset().setLoop(THREE.LoopRepeat, Infinity)
+        next.timeScale = animation === 'walk' ? 2.4 / PLAYER_WALK_CYCLE_DISTANCE : 1
+        next.fadeIn(0.18).play()
+        const previous = activeAnimation.current ? animations[activeAnimation.current] : undefined
+        if (previous) mixer.current.existingAction(previous)?.fadeOut(0.18)
         activeAnimation.current = animation
       }
     }
@@ -527,7 +555,7 @@ function ImportedWesselCharacter({ driver, children }: { driver: CharDriver; chi
 
   return (
     <group ref={root} scale={1}>
-      <group rotation={[0, PLAYER_MODEL_ASSET.rotationY, 0]} scale={PLAYER_MODEL_ASSET.scale}>
+      <group position={[0, PLAYER_MODEL_ASSET.groundOffset + PLAYER_MODEL_ASSET.footOffset, 0]} rotation={[0, PLAYER_MODEL_ASSET.rotationY, 0]} scale={PLAYER_MODEL_ASSET.scale}>
         <primitive object={imported} />
       </group>
       <ImportedWesselProps driver={driver} />

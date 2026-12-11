@@ -21,6 +21,16 @@
 - [x] Stabilize Drei DOM overlays with a shared portal and visibility toggles so screen transitions do not unmount secondary roots during render.
 - [x] Add focused asset registration and animation-selection tests; verify preview, typecheck, tests, and production build.
 
+## Phase 3 — movement and material calibration
+
+- [x] Apply the registered Rodin PBR diffuse, normal, and metallic-roughness maps to the matching rigged FBX geometry.
+- [x] Keep the original Rodin PBR GLB as the source upload while using extracted maps for a lighter browser runtime.
+- [x] Strip hips translation root motion from Idle and StandardWalk clips.
+- [x] Calibrate model ground offset, walk-cycle timing, collision radius, and collision height.
+- [x] Guard short navigation routes against the shared furniture-clearance envelope without moving furniture.
+- [x] Add focused tests for root-motion filtering, walk timing, foot calibration, and clearance-aware routing.
+- [ ] Complete a browser Follow-camera inspection of every interaction spot and tune any remaining semantic target that enters furniture.
+
 ## Later migration phases
 
 - [ ] Convert all furniture geometry to local-space asset components.

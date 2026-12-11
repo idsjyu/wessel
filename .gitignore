@@ -11,3 +11,13 @@ shots/
 /assets/models/Idle.fbx
 /assets/models/StandardWalk.fbx
 /assets/models/wessel_t-pose.fbx
+# Assets restored from assets.lock.json
+/assets/models/rodin_wessel_pbr.glb
+# Assets restored from assets.lock.json
+/assets/models/rodin_wessel_pbr_optimized.glb
+# Assets restored from assets.lock.json
+/assets/models/rodin_wessel_pbr_preview.glb
+# Assets restored from assets.lock.json
+/assets/textures/rodin_wessel_diffuse.png
+/assets/textures/rodin_wessel_metalrough.png
+/assets/textures/rodin_wessel_normal.png
