@@ -1,13 +1,13 @@
 import type { Vec3 } from '../geometry'
 
 /** Stable Storage addresses created by the managed Three.js asset sync. */
-export const PLAYER_MODEL_URL = '/assets/models/wessel_t-pose.fbx'
-export const PLAYER_IDLE_URL = '/assets/models/Idle.fbx'
-export const PLAYER_WALK_URL = '/assets/models/StandardWalk.fbx'
+export const PLAYER_MODEL_URL = '/manus-storage/public/game/sha256/cf21a8761dea30a257e8af07d3bfc317abe74215aa5c1089543fa1dc7ab744e7.fbx'
+export const PLAYER_IDLE_URL = '/manus-storage/public/game/sha256/4ad3748aa8aa45d964291bc451c49af98aa6d49da34cd54b0914ef868d4474e2.fbx'
+export const PLAYER_WALK_URL = '/manus-storage/public/game/sha256/cb90b82921e4aab9a8166a8b186e47c9c2186e3ec0ce4eb27d8b63e71cb49096.fbx'
 export const PLAYER_TEXTURE_URLS = {
-  diffuse: '/assets/textures/rodin_wessel_diffuse.png',
-  normal: '/assets/textures/rodin_wessel_normal.png',
-  metalRough: '/assets/textures/rodin_wessel_metalrough.png',
+  diffuse: '/manus-storage/public/game/sha256/0a12225b4450da5c22ef864990c12e156d24b7b6f5a5af7d62741e1e141e81d4.png',
+  normal: '/manus-storage/public/game/sha256/a12b85378e500369986bfe8d1d572829ba50ebdc9c68ec0159590b95c085aa9e.png',
+  metalRough: '/manus-storage/public/game/sha256/4da14dc32727b94c0228fd1963bc56ee3f4250d440d35eb2ad47d33145c5c1be.png',
 } as const
 
 /** World-space collision envelope used by navigation and interaction spacing. */

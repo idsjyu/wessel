@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.16 - 2026-12-11
+
+- Use stable published asset URLs for Wessel rig and Rodin texture maps
+
 ## v0.1.15 - 2026-12-11
 
 - Correct Wessel root motion, foot placement, PBR material loading, walk timing, and furniture clearance
